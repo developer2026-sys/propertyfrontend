@@ -189,11 +189,11 @@ export default function ContractorLayout({ children, profile, newCount = 0, acti
             icon={<svg {...svgP}><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>}
           />
           <NavItem active={isActive("/contractor/jobs")} onClick={() => navigate("/contractor/jobs")} label="All Jobs"
-            badge={newCount > 0 ? newCount : undefined} badgeStyle="red"
+             badgeStyle="red"
             icon={<svg {...svgP}><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>}
           />
           <NavItem active={isActive("/contractor/active")} onClick={() => navigate("/contractor/active")} label="Active Jobs"
-            badge={activeCount > 0 ? activeCount : undefined} badgeStyle="gold"
+           badgeStyle="gold"
             icon={<svg {...svgP}><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>}
           />
           <NavItem active={isActive("/contractor/completed")} onClick={() => navigate("/contractor/completed")} label="Completed"

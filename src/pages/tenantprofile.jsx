@@ -25,7 +25,9 @@ export default function TenantProfile() {
           const token = localStorage.getItem("token");
           const stored = JSON.parse(localStorage.getItem("user") || "{}");
           const userId   = stored._id        || "";
-          const tenantId = stored.tenantId   || stored.profile?._id || "";
+          const profile = JSON.parse(localStorage.getItem("profile"));
+       
+          const tenantId = profile._id  || stored.profile?._id || "";
   
           // fetch user + tenant profile in parallel
           const [userRes, tenantRes] = await Promise.all([

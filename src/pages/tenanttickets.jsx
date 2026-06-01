@@ -233,8 +233,9 @@ export default function TenantTickets() {
           setLoading(true);
           const user = JSON.parse(localStorage.getItem("user") || "{}");
           const token = localStorage.getItem("token");
-         
-          const tenantId = user._id || "";
+          const profile = JSON.parse(localStorage.getItem("profile"));
+       
+          const tenantId = profile._id || "";
           const res = await fetch(`${BASE_URL}/tickets/tenant/${tenantId}`, {
             headers: { Authorization: `Bearer ${token}` },
           });

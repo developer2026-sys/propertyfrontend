@@ -106,6 +106,8 @@ export default function AdminLayout({ children, emergencyCount, openCount }) {
           <NavItem active={path === "/admin/properties"}  onClick={() => navigate("/admin/properties")}  icon={<BuildingIcon />} label="Properties" />
           <NavItem active={path === "/admin/contractors"} onClick={() => navigate("/admin/contractors")} icon={<ToolIcon />}     label="Contractors" />
           <NavItem active={path === "/admin/tenants"}     onClick={() => navigate("/admin/tenants")}     icon={<UsersIcon />}    label="Tenants" />
+          <NavItem active={path === "/admin/routing-rules"}     onClick={() => navigate("/admin/routing-rules")}     icon={<UsersIcon />}    label="Routing Rules" />
+          <NavItem active={path === "/admin/assigntickets"}     onClick={() => navigate("/admin/assigntickets")}     icon={<UsersIcon />}    label="Assign Tickets" />
 
           <p className="text-[9px] uppercase tracking-widest text-slate-700 font-semibold px-2 mt-4 mb-2">System</p>
           {/* <NavItem active={path === "/admin/reports"}     onClick={() => navigate("/admin/reports")}     icon={<BarIcon />}      label="Reports" /> */}

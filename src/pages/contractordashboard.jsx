@@ -140,9 +140,10 @@ export default function ContractorDashboard() {
         setLoading(true);
         const token        = localStorage.getItem("token");
         console.log(token)
-         const stored       = JSON.parse(localStorage.getItem("user") || "{}");
+        const profile      = JSON.parse(localStorage.getItem("profile") || "{}");
+        const stored       = JSON.parse(localStorage.getItem("user") || "{}");
        console.log(stored)
-         const contractorId = stored.contractorId || stored.profile?._id || stored._id || "";
+       const contractorId = profile._id || "";
         console.log(contractorId)
         const [contractorRes, ticketRes] = await Promise.all([
           fetch(`${BASE_URL}/contractors/${contractorId}`, { headers: { Authorization: `Bearer ${token}` } }),

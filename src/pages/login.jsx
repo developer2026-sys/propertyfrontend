@@ -37,11 +37,11 @@ function LoginPage() {
       if (!res.ok) throw new Error(data.message || "Invalid email or password");
   
       localStorage.setItem("token", data.token);
-      localStorage.setItem("user",  JSON.stringify(data.user));
-  
+  localStorage.setItem("user",  JSON.stringify(data.user));
+ localStorage.setItem("profile", JSON.stringify(data.profile || {}));
       if (data.user.role === "admin")           navigate("/admin/dashboard");
       else if (data.user.role === "tenant")     navigate("/tenant");
-      else if (data.user.role === "contractor") navigate("/contractor/dashboard");
+      else if (data.user.role === "contractor") navigate("/contractor");
     } catch (err) {
       setError(err.message);
     } finally {

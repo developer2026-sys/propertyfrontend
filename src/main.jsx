@@ -33,6 +33,8 @@ import TicketSubmissionForm from './pages/ticketsubmissionform.jsx'
 import ContractorDashboard from './pages/contractordashboard.jsx'
 import ContractorJobs      from './pages/Contractorjobs.jsx'
 import ContractorProfile   from './pages/Contractorprofile.jsx'
+import AdminRoutingRules from './pages/adminroutingrules.jsx'
+import AdminAssignTickets from './pages/adminassigntickets.jsx'
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
@@ -51,6 +53,7 @@ createRoot(document.getElementById('root')).render(
         {/* ── Admin Protected ── */}
         <Route path="/admin/dashboard"   element={<AdminDashboard />} />
         <Route path="/admin/reports"     element={<ReportsAnalytics />} />
+        <Route path='/admin/assigntickets' element={<AdminAssignTickets/>}/>
         <Route path="/admin/unit"        element={<AdminUnits />} />
         <Route path="/admin/tickets"     element={<AdminTickets />} />
         <Route path="/admin/emergency"   element={<AdminEmergency />} />
@@ -58,6 +61,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/admin/contractors" element={<AdminContractors />} />
         <Route path="/admin/tenants"     element={<AdminTenants />} />
 
+        <Route path="/admin/routing-rules" element={<AdminRoutingRules />} />
         {/* ── Tenant Portal — each tab is its own page ── */}
         <Route path="/tenant"               element={<TenantDashboard />} />
         <Route path="/tenant/tickets"       element={<TenantTickets />} />

@@ -71,8 +71,10 @@ export default function TenantDashboard() {
         setLoading(true);
         const token    = localStorage.getItem("token");
         const user = JSON.parse(localStorage.getItem("user") || "{}");
+        const profile = JSON.parse(localStorage.getItem("profile"));
+       
         let userId=user._id
-  const tenantId = user._id || "";
+  const tenantId = profile._id
   
 
         const [userRes, tenantRes, ticketRes] = await Promise.all([

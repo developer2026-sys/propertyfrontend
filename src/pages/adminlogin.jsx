@@ -78,7 +78,7 @@ export default function AdminLogin() {
       setTimeout(() => {
         if (user.role === "admin")           window.location.href = "/admin/dashboard";
         else if (user.role === "tenant")     window.location.href = "/tenant/dashboard";
-        else if (user.role === "contractor") window.location.href = "/contractor/dashboard";
+        else if (user.role === "contractor") window.location.href = "/contractor";
         else                                 window.location.href = "/dashboard";
       }, 1000);
   

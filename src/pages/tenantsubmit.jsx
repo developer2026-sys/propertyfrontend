@@ -116,7 +116,9 @@ export default function TenantSubmit() {
   const { toasts, toast, removeToast } = useToast();
 
   const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const tenantId = user._id || "";
+  const profile = JSON.parse(localStorage.getItem("profile"));
+       
+  const tenantId = profile._id || "";
   const token    = localStorage.getItem("token")     || "";
   const authHeaders = { headers: { Authorization: `Bearer ${token}` } };
 

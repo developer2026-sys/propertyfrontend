@@ -314,6 +314,7 @@ export default function AdminTickets() {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) throw new Error("Failed to load tickets");
+     
         setTickets(await res.json());
       } catch (err) {
         setError(err.message);
