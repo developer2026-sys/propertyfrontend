@@ -5,28 +5,47 @@ const CSS = `
   @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
   *, *::before, *::after { font-family: 'Outfit', sans-serif; box-sizing: border-box; }
   .font-display { font-family: 'Playfair Display', serif; }
-  @keyframes float  { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-18px) rotate(4deg)} }
-  @keyframes float2 { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-12px) rotate(-3deg)} }
-  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
-  @keyframes pulse-ring { 0%{transform:scale(0.95);opacity:.6} 50%{transform:scale(1.05);opacity:.2} 100%{transform:scale(0.95);opacity:.6} }
-  @keyframes checkPop { 0%{transform:scale(0);opacity:0} 70%{transform:scale(1.15)} 100%{transform:scale(1);opacity:1} }
-  .animate-float  { animation: float  6s ease-in-out infinite; }
-  .animate-float2 { animation: float2 8s ease-in-out infinite; }
-  .animate-fade-up { animation: fadeUp .5s ease forwards; }
-  .pulse-ring { animation: pulse-ring 2.5s ease-in-out infinite; }
-  .check-pop { animation: checkPop .5s cubic-bezier(.34,1.56,.64,1) forwards; }
+  @keyframes fadeUp    { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes pulse-ring { 0%{transform:scale(0.95);opacity:.5} 50%{transform:scale(1.05);opacity:.15} 100%{transform:scale(0.95);opacity:.5} }
+  @keyframes checkPop  { 0%{transform:scale(0);opacity:0} 70%{transform:scale(1.15)} 100%{transform:scale(1);opacity:1} }
+  @keyframes spin      { to{transform:rotate(360deg)} }
+  .animate-fade-up  { animation: fadeUp .5s ease forwards; }
+  .pulse-ring       { animation: pulse-ring 2.5s ease-in-out infinite; }
+  .check-pop        { animation: checkPop .5s cubic-bezier(.34,1.56,.64,1) forwards; }
+
   ::-webkit-scrollbar { width: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(201,168,92,0.25); border-radius: 2px; }
-  .gold-input:focus { border-color: rgba(201,168,92,0.5) !important; background: rgba(201,168,92,0.04) !important; }
-  .gold-input { transition: border-color .2s, background .2s; }
-  .gold-select:focus { border-color: rgba(201,168,92,0.5) !important; }
-  .issue-btn:hover { border-color: rgba(201,168,92,0.3) !important; color: #C9A85C !important; background: rgba(201,168,92,0.06) !important; }
-  .upload-zone:hover { border-color: rgba(201,168,92,0.4) !important; background: rgba(201,168,92,0.04) !important; }
-  select option { background: #0d1424; color: #e2e8f0; }
+  ::-webkit-scrollbar-thumb { background: rgba(74,144,217,0.2); border-radius: 2px; }
+
+  .light-input {
+    width: 100%; background: #f8f9fb; border: 1.5px solid #e2e8f0;
+    border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #1a2236;
+    outline: none; font-family: 'Outfit', sans-serif;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+    box-sizing: border-box;
+  }
+  .light-input:focus {
+    border-color: #4a90d9 !important;
+    box-shadow: 0 0 0 3px rgba(74,144,217,0.12) !important;
+    background: #fff !important;
+  }
+  .light-input::placeholder { color: #94a3b8; }
+
+  .issue-btn:hover {
+    border-color: rgba(74,144,217,0.3) !important;
+    color: #1a3a6b !important;
+    background: rgba(74,144,217,0.06) !important;
+  }
+  .upload-zone:hover {
+    border-color: rgba(74,144,217,0.4) !important;
+    background: rgba(74,144,217,0.04) !important;
+  }
+
+  select option { background: #fff; color: #1a2236; }
 `;
 
-const GOLD = "#C9A85C";
+const BLUE = "#4a90d9";
+const NAVY = "#1a3a6b";
 
 // ── Icons ──────────────────────────────────────────────────────────
 const Ico = ({ d, size = 16, sw = 2 }) => (
@@ -34,10 +53,10 @@ const Ico = ({ d, size = 16, sw = 2 }) => (
     {Array.isArray(d) ? d.map((p, i) => <path key={i} d={p} />) : <path d={d} />}
   </svg>
 );
-const HomeIcon    = () => <Ico size={15} d={["M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z","M9 22V12h6v10"]} />;
-const UserIcon    = () => <Ico size={15} d={["M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2","M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"]} />;
-const AlertIcon   = () => <Ico size={15} d={["M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z","M12 9v4","M12 17h.01"]} />;
-const CameraIcon  = () => <Ico size={20} d={["M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 0 2-2l2-2h10l2 2h2a2 2 0 0 1 2 2z","M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"]} />;
+const HomeIcon     = () => <Ico size={15} d={["M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z","M9 22V12h6v10"]} />;
+const UserIcon     = () => <Ico size={15} d={["M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2","M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"]} />;
+const AlertIcon    = () => <Ico size={15} d={["M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z","M12 9v4","M12 17h.01"]} />;
+const CameraIcon   = () => <Ico size={20} d={["M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 0 2-2l2-2h10l2 2h2a2 2 0 0 1 2 2z","M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"]} />;
 const ChevronRight = () => <Ico size={14} d="M9 18l6-6-6-6" />;
 const ChevronLeft  = () => <Ico size={14} d="M15 18l-6-6 6-6" />;
 const XIcon        = () => <Ico size={11} d="M18 6L6 18M6 6l12 12" />;
@@ -48,21 +67,21 @@ const MailIcon     = () => <Ico size={15} d={["M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.
 const PROPERTIES = ["Maple Heights","Cedar Point","Elm Grove","Riverside Apartments","Oak Terrace"];
 const UNITS = { "Maple Heights":["101","202","303","404","501","1128"],"Cedar Point":["1A","2B","3C","301","302"],"Elm Grove":["109","110","201","205"],"Riverside Apartments":["14","15","20","21"],"Oak Terrace":["A1","A2","B1","B2"] };
 const ISSUE_TYPES = [
-  { label:"Water Leak",       icon:"💧", accent:"#38bdf8" },
-  { label:"Ceiling / Roof",   icon:"🏠", accent:GOLD      },
-  { label:"Electrical Issue", icon:"⚡", accent:"#facc15" },
-  { label:"HVAC / AC / Heat", icon:"❄️", accent:"#67e8f9" },
-  { label:"Lock / Key Issue", icon:"🔑", accent:"#c084fc" },
-  { label:"Pest / Rodents",   icon:"🐀", accent:"#f87171" },
-  { label:"Plumbing / Drain", icon:"🔧", accent:"#34d399" },
-  { label:"General Repair",   icon:"🛠️", accent:"#94a3b8" },
-  { label:"Appliance",        icon:"🍳", accent:"#fb923c" },
-  { label:"Other",            icon:"📋", accent:"#94a3b8" },
+  { label:"Water Leak",       icon:"💧", accent:"#0891b2"  },
+  { label:"Ceiling / Roof",   icon:"🏠", accent:NAVY       },
+  { label:"Electrical Issue", icon:"⚡", accent:"#ca8a04"  },
+  { label:"HVAC / AC / Heat", icon:"❄️", accent:"#0891b2"  },
+  { label:"Lock / Key Issue", icon:"🔑", accent:"#7c3aed"  },
+  { label:"Pest / Rodents",   icon:"🐀", accent:"#dc2626"  },
+  { label:"Plumbing / Drain", icon:"🔧", accent:"#059669"  },
+  { label:"General Repair",   icon:"🛠️", accent:"#64748b"  },
+  { label:"Appliance",        icon:"🍳", accent:"#ea580c"  },
+  { label:"Other",            icon:"📋", accent:"#64748b"  },
 ];
 const URGENCY = [
-  { level:"Emergency", desc:"Active danger, flooding, no heat, hazard", dot:"#f87171", response:"~15 min",   accent:"rgba(239,68,68,0.1)",  border:"rgba(239,68,68,0.3)",  text:"#f87171" },
-  { level:"High",      desc:"Major issue affecting daily living",        dot:GOLD,     response:"~2 hrs",    accent:"rgba(201,168,92,0.1)", border:"rgba(201,168,92,0.3)", text:GOLD      },
-  { level:"Normal",    desc:"Minor repair, cosmetic, general maintenance", dot:"#34d399", response:"24–48 hrs", accent:"rgba(16,185,129,0.1)", border:"rgba(16,185,129,0.25)", text:"#34d399" },
+  { level:"Emergency", desc:"Active danger, flooding, no heat, hazard",      dot:"#dc2626", response:"~15 min",   accent:"rgba(239,68,68,0.07)",   border:"rgba(239,68,68,0.2)",   text:"#dc2626" },
+  { level:"High",      desc:"Major issue affecting daily living",             dot:"#d97706", response:"~2 hrs",    accent:"rgba(245,158,11,0.07)",  border:"rgba(245,158,11,0.2)",  text:"#d97706" },
+  { level:"Normal",    desc:"Minor repair, cosmetic, general maintenance",    dot:"#059669", response:"24–48 hrs", accent:"rgba(16,185,129,0.07)",  border:"rgba(16,185,129,0.2)",  text:"#059669" },
 ];
 const STEPS = ["Contact Info","Property","Issue","Details","Review"];
 
@@ -70,9 +89,12 @@ const STEPS = ["Contact Info","Property","Issue","Details","Review"];
 function BgDecor() {
   return (
     <div style={{ position:"fixed", inset:0, overflow:"hidden", pointerEvents:"none", zIndex:0 }}>
-      <div style={{ position:"absolute", inset:0, opacity:0.05, backgroundImage:"linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)", backgroundSize:"40px 40px" }} />
-      <div style={{ position:"absolute", top:0, left:"50%", transform:"translateX(-50%)", width:600, height:500, borderRadius:"50%", background:"radial-gradient(circle, rgba(201,168,92,0.16), transparent 70%)", filter:"blur(40px)" }} />
-      <div style={{ position:"absolute", bottom:0, right:0, width:400, height:400, borderRadius:"50%", background:"radial-gradient(circle, rgba(201,168,92,0.09), transparent 70%)", filter:"blur(40px)" }} />
+      <div style={{
+        position:"absolute", top:0, left:"50%", transform:"translateX(-50%)",
+        width:600, height:400, borderRadius:"50%",
+        background:"radial-gradient(ellipse, rgba(74,144,217,0.07), transparent 70%)",
+        filter:"blur(40px)",
+      }} />
     </div>
   );
 }
@@ -81,8 +103,8 @@ function BgDecor() {
 function LogoMark() {
   return (
     <div style={{ position:"relative", width:40, height:40 }}>
-      <div style={{ position:"absolute", inset:0, borderRadius:11, background:"rgba(201,168,92,0.35)", animation:"pulse-ring 2.5s ease-in-out infinite" }} />
-      <div style={{ position:"relative", width:40, height:40, borderRadius:11, display:"flex", alignItems:"center", justifyContent:"center", background:"linear-gradient(135deg, #C9A85C, #8a7740)", boxShadow:"0 6px 24px rgba(201,168,92,0.4)" }}>
+      <div style={{ position:"absolute", inset:0, borderRadius:11, background:"rgba(26,58,107,0.15)", animation:"pulse-ring 2.5s ease-in-out infinite" }} />
+      <div style={{ position:"relative", width:40, height:40, borderRadius:11, display:"flex", alignItems:"center", justifyContent:"center", background:"linear-gradient(135deg, #1a3a6b, #2d5a9e)", boxShadow:"0 6px 20px rgba(26,58,107,0.25)" }}>
         <svg width={20} height={20} viewBox="0 0 64 64" fill="none">
           <circle cx="32" cy="32" r="28" stroke="#fff" strokeWidth="2.2" />
           <path d="M26 30v-3a6 6 0 1 1 12 0v3" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
@@ -98,38 +120,33 @@ function LogoMark() {
 function Label({ children, required }) {
   return (
     <label style={{ display:"block", fontSize:10, fontWeight:600, color:"#475569", textTransform:"uppercase", letterSpacing:"0.12em", marginBottom:6 }}>
-      {children}{required && <span style={{ color:"#f87171", marginLeft:2 }}>*</span>}
+      {children}{required && <span style={{ color:"#dc2626", marginLeft:2 }}>*</span>}
     </label>
   );
 }
 
-function GoldInput({ placeholder, value, onChange, type="text", icon }) {
+function LightInput({ placeholder, value, onChange, type="text", icon }) {
   return (
     <div style={{ position:"relative" }}>
-      {icon && <span style={{ position:"absolute", left:12, top:"50%", transform:"translateY(-50%)", color:"#475569", pointerEvents:"none" }}>{icon}</span>}
+      {icon && <span style={{ position:"absolute", left:12, top:"50%", transform:"translateY(-50%)", color:"#94a3b8", pointerEvents:"none" }}>{icon}</span>}
       <input
         type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-        className="gold-input"
-        style={{
-          width:"100%", background:"rgba(255,255,255,0.04)", border:"1px solid rgba(255,255,255,0.08)",
-          borderRadius:12, padding: icon ? "10px 12px 10px 38px" : "10px 14px",
-          fontSize:13, color:"#e2e8f0", outline:"none", fontFamily:"Outfit, sans-serif"
-        }}
+        className="light-input"
+        style={{ paddingLeft: icon ? 38 : 14 }}
       />
     </div>
   );
 }
 
-function GoldSelect({ value, onChange, options, placeholder }) {
+function LightSelect({ value, onChange, options, placeholder }) {
   return (
     <select value={value} onChange={e => onChange(e.target.value)}
-      className="gold-select"
+      className="light-input"
       style={{
-        width:"100%", background:"rgba(255,255,255,0.04)", border:"1px solid rgba(255,255,255,0.08)",
-        borderRadius:12, padding:"10px 36px 10px 14px", fontSize:13, color: value ? "#e2e8f0" : "#475569",
-        outline:"none", cursor:"pointer", appearance:"none", fontFamily:"Outfit, sans-serif",
-        backgroundImage:`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
-        backgroundRepeat:"no-repeat", backgroundPosition:"right 12px center", transition:"border-color .2s"
+        paddingRight:36, cursor:"pointer", appearance:"none",
+        color: value ? "#1a2236" : "#94a3b8",
+        backgroundImage:`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
+        backgroundRepeat:"no-repeat", backgroundPosition:"right 12px center",
       }}>
       <option value="">{placeholder}</option>
       {options.map(o => <option key={o} value={o}>{o}</option>)}
@@ -137,7 +154,7 @@ function GoldSelect({ value, onChange, options, placeholder }) {
   );
 }
 
-function ToggleGroup({ options, value, onChange, color }) {
+function ToggleGroup({ options, value, onChange }) {
   return (
     <div style={{ display:"flex", gap:8 }}>
       {options.map(opt => {
@@ -145,10 +162,10 @@ function ToggleGroup({ options, value, onChange, color }) {
         return (
           <button key={opt} onClick={() => onChange(opt)} style={{
             flex:1, padding:"9px 8px", borderRadius:10, fontSize:12, fontWeight:500, cursor:"pointer",
-            transition:"all .18s", border:"1px solid", fontFamily:"Outfit, sans-serif",
-            background: active ? `${color || GOLD}15` : "rgba(255,255,255,0.03)",
-            borderColor: active ? `${color || GOLD}40` : "rgba(255,255,255,0.07)",
-            color: active ? (color || GOLD) : "#64748b"
+            transition:"all .18s", fontFamily:"Outfit, sans-serif",
+            background: active ? "rgba(74,144,217,0.08)" : "#f8f9fb",
+            border: active ? "1.5px solid rgba(74,144,217,0.3)" : "1.5px solid #e2e8f0",
+            color: active ? NAVY : "#64748b",
           }}>{opt}</button>
         );
       })}
@@ -163,20 +180,20 @@ function StepContact({ data, setData }) {
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
         <div>
           <Label required>First Name</Label>
-          <GoldInput placeholder="John" value={data.firstName} onChange={v => setData(p=>({...p,firstName:v}))} />
+          <LightInput placeholder="John" value={data.firstName} onChange={v => setData(p=>({...p,firstName:v}))} />
         </div>
         <div>
           <Label required>Last Name</Label>
-          <GoldInput placeholder="Smith" value={data.lastName} onChange={v => setData(p=>({...p,lastName:v}))} />
+          <LightInput placeholder="Smith" value={data.lastName} onChange={v => setData(p=>({...p,lastName:v}))} />
         </div>
       </div>
       <div>
         <Label required>Email Address</Label>
-        <GoldInput type="email" placeholder="john@email.com" value={data.email} onChange={v => setData(p=>({...p,email:v}))} icon={<MailIcon />} />
+        <LightInput type="email" placeholder="john@email.com" value={data.email} onChange={v => setData(p=>({...p,email:v}))} icon={<MailIcon />} />
       </div>
       <div>
         <Label required>Phone Number</Label>
-        <GoldInput type="tel" placeholder="(555) 000-0000" value={data.phone} onChange={v => setData(p=>({...p,phone:v}))} icon={<PhoneIcon />} />
+        <LightInput type="tel" placeholder="(555) 000-0000" value={data.phone} onChange={v => setData(p=>({...p,phone:v}))} icon={<PhoneIcon />} />
       </div>
       <div>
         <Label>Preferred Contact Method</Label>
@@ -193,25 +210,25 @@ function StepProperty({ data, setData }) {
     <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
       <div>
         <Label required>Property</Label>
-        <GoldSelect value={data.property} onChange={v => setData(p=>({...p,property:v,unit:""}))} options={PROPERTIES} placeholder="Select your property..." />
+        <LightSelect value={data.property} onChange={v => setData(p=>({...p,property:v,unit:""}))} options={PROPERTIES} placeholder="Select your property..." />
       </div>
       <div>
         <Label required>Unit Number</Label>
-        <GoldSelect value={data.unit} onChange={v => setData(p=>({...p,unit:v}))} options={units} placeholder={data.property ? "Select your unit..." : "Select property first"} />
+        <LightSelect value={data.unit} onChange={v => setData(p=>({...p,unit:v}))} options={units} placeholder={data.property ? "Select your unit..." : "Select property first"} />
       </div>
       <div>
         <Label>Permission to Enter</Label>
-        <p style={{ fontSize:11, color:"#475569", marginBottom:8 }}>Allow maintenance staff to enter your unit if you are not home?</p>
+        <p style={{ fontSize:11, color:"#94a3b8", marginBottom:8 }}>Allow maintenance staff to enter your unit if you are not home?</p>
         <div style={{ display:"flex", gap:8 }}>
           {["Yes – enter if needed","No – contact me first"].map(opt => {
             const active = data.entryPermission === opt;
             return (
               <button key={opt} onClick={() => setData(p=>({...p,entryPermission:opt}))} style={{
                 flex:1, padding:"10px 8px", borderRadius:10, fontSize:11, fontWeight:500, cursor:"pointer",
-                transition:"all .18s", border:"1px solid", fontFamily:"Outfit, sans-serif",
-                background: active ? "rgba(16,185,129,0.1)" : "rgba(255,255,255,0.03)",
-                borderColor: active ? "rgba(16,185,129,0.3)" : "rgba(255,255,255,0.07)",
-                color: active ? "#34d399" : "#64748b"
+                transition:"all .18s", fontFamily:"Outfit, sans-serif",
+                background: active ? "rgba(16,185,129,0.07)" : "#f8f9fb",
+                border: active ? "1.5px solid rgba(16,185,129,0.25)" : "1.5px solid #e2e8f0",
+                color: active ? "#059669" : "#64748b",
               }}>{opt}</button>
             );
           })}
@@ -234,14 +251,15 @@ function StepIssue({ data, setData }) {
               className="issue-btn"
               style={{
                 display:"flex", alignItems:"center", gap:10, padding:"11px 14px",
-                borderRadius:12, border:"1px solid", cursor:"pointer", textAlign:"left",
+                borderRadius:12, cursor:"pointer", textAlign:"left",
                 transition:"all .18s", fontFamily:"Outfit, sans-serif",
-                background: active ? `${it.accent}15` : "rgba(255,255,255,0.03)",
-                borderColor: active ? `${it.accent}45` : "rgba(255,255,255,0.07)",
-                color: active ? it.accent : "#64748b"
+                background: active ? `${it.accent}12` : "#f8f9fb",
+                border: active ? `1.5px solid ${it.accent}40` : "1.5px solid #e2e8f0",
+                color: active ? it.accent : "#64748b",
+                fontWeight: active ? 600 : 400,
               }}>
               <span style={{ fontSize:17 }}>{it.icon}</span>
-              <span style={{ fontSize:12, fontWeight:500 }}>{it.label}</span>
+              <span style={{ fontSize:12 }}>{it.label}</span>
             </button>
           );
         })}
@@ -270,6 +288,7 @@ function StepDetails({ data, setData }) {
 
   return (
     <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
+      {/* Urgency */}
       <div>
         <Label required>Urgency Level</Label>
         <div style={{ display:"flex", flexDirection:"column", gap:8, marginTop:6 }}>
@@ -278,63 +297,62 @@ function StepDetails({ data, setData }) {
             return (
               <button key={u.level} onClick={() => setData(p=>({...p,urgency:u.level}))} style={{
                 display:"flex", alignItems:"center", gap:12, padding:"12px 14px",
-                borderRadius:12, border:"1px solid", cursor:"pointer", textAlign:"left",
+                borderRadius:12, cursor:"pointer", textAlign:"left",
                 transition:"all .18s", fontFamily:"Outfit, sans-serif",
-                background: active ? u.accent : "rgba(255,255,255,0.03)",
-                borderColor: active ? u.border : "rgba(255,255,255,0.07)"
+                background: active ? u.accent : "#f8f9fb",
+                border: active ? `1.5px solid ${u.border}` : "1.5px solid #e2e8f0",
               }}>
                 <span style={{ width:8, height:8, borderRadius:"50%", background:u.dot, flexShrink:0 }} />
                 <div style={{ flex:1 }}>
-                  <div style={{ fontSize:13, fontWeight:600, color: active ? u.text : "#94a3b8" }}>{u.level}</div>
-                  <div style={{ fontSize:11, color:"#475569", marginTop:2 }}>{u.desc}</div>
+                  <div style={{ fontSize:13, fontWeight:600, color: active ? u.text : "#1a2236" }}>{u.level}</div>
+                  <div style={{ fontSize:11, color: active ? u.text : "#94a3b8", marginTop:2, opacity: active ? 0.8 : 1 }}>{u.desc}</div>
                 </div>
                 <span style={{
                   fontSize:10, fontWeight:600, padding:"3px 9px", borderRadius:99,
-                  background: active ? `${u.dot}25` : "rgba(255,255,255,0.04)",
-                  color: active ? u.text : "#475569"
-                }}>~{u.response}</span>
+                  background: active ? `${u.dot}18` : "#f1f5f9",
+                  color: active ? u.text : "#94a3b8",
+                  border: active ? `1px solid ${u.dot}30` : "1px solid #e2e8f0",
+                }}>{u.response}</span>
               </button>
             );
           })}
         </div>
       </div>
 
+      {/* Description */}
       <div>
         <Label required>Description</Label>
         <textarea value={data.description} onChange={e => setData(p=>({...p,description:e.target.value}))} rows={4}
           placeholder="Describe the issue in detail. Include when it started, severity, and any relevant context..."
-          className="gold-input"
-          style={{
-            width:"100%", background:"rgba(255,255,255,0.04)", border:"1px solid rgba(255,255,255,0.08)",
-            borderRadius:12, padding:"10px 14px", fontSize:13, color:"#e2e8f0",
-            outline:"none", resize:"none", lineHeight:1.6, fontFamily:"Outfit, sans-serif"
-          }}
+          className="light-input"
+          style={{ resize:"none", minHeight:100, lineHeight:1.6 }}
         />
-        <div style={{ textAlign:"right", fontSize:10, color:"#334155", marginTop:4 }}>{data.description.length}/500</div>
+        <div style={{ textAlign:"right", fontSize:10, color:"#94a3b8", marginTop:4 }}>{data.description.length}/500</div>
       </div>
 
+      {/* Photos */}
       <div>
-        <Label>Photos / Videos <span style={{ color:"#334155", fontWeight:400, textTransform:"none" }}>(up to 5)</span></Label>
+        <Label>Photos / Videos <span style={{ color:"#94a3b8", fontWeight:400, textTransform:"none" }}>(up to 5)</span></Label>
         <div onClick={() => fileRef.current?.click()}
           className="upload-zone"
           style={{
-            border:"1px dashed rgba(201,168,92,0.2)", borderRadius:12, padding:"20px 16px",
-            textAlign:"center", cursor:"pointer", transition:"all .2s"
+            border:"1.5px dashed rgba(74,144,217,0.25)", borderRadius:12, padding:"20px 16px",
+            textAlign:"center", cursor:"pointer", transition:"all .2s", background:"#fafbfc",
           }}>
-          <div style={{ color:"#334155", display:"flex", justifyContent:"center", marginBottom:8 }}><CameraIcon /></div>
-          <p style={{ fontSize:12, color:"#475569" }}>Click to upload photos or videos</p>
-          <p style={{ fontSize:10, color:"#334155", marginTop:3 }}>JPG, PNG, MP4 up to 10MB each</p>
+          <div style={{ color:"#94a3b8", display:"flex", justifyContent:"center", marginBottom:8 }}><CameraIcon /></div>
+          <p style={{ fontSize:12, color:"#64748b" }}>Click to upload photos or videos</p>
+          <p style={{ fontSize:10, color:"#94a3b8", marginTop:3 }}>JPG, PNG, MP4 up to 10MB each</p>
         </div>
         <input ref={fileRef} type="file" multiple accept="image/*,video/*" style={{ display:"none" }} onChange={handleFiles} />
         {previews.length > 0 && (
           <div style={{ display:"flex", gap:8, marginTop:10, flexWrap:"wrap" }}>
             {previews.map((p,i) => (
               <div key={i} style={{ position:"relative" }}>
-                <img src={p.url} alt={p.name} style={{ width:56, height:56, objectFit:"cover", borderRadius:10, border:"1px solid rgba(201,168,92,0.2)" }} />
+                <img src={p.url} alt={p.name} style={{ width:56, height:56, objectFit:"cover", borderRadius:10, border:"1.5px solid #e2e8f0" }} />
                 <button onClick={() => removePreview(i)} style={{
                   position:"absolute", top:-4, right:-4, width:16, height:16, borderRadius:"50%",
-                  background:"#ef4444", border:"none", cursor:"pointer", display:"flex",
-                  alignItems:"center", justifyContent:"center", color:"#fff"
+                  background:"#dc2626", border:"none", cursor:"pointer", display:"flex",
+                  alignItems:"center", justifyContent:"center", color:"#fff",
                 }}><XIcon /></button>
               </div>
             ))}
@@ -351,16 +369,16 @@ function StepReview({ data }) {
   const urgencyItem = URGENCY.find(u => u.level === data.urgency);
 
   const Section = ({ icon, title, rows }) => (
-    <div style={{ background:"rgba(19,29,46,0.6)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:14, overflow:"hidden", marginBottom:10 }}>
-      <div style={{ display:"flex", alignItems:"center", gap:8, padding:"11px 16px", borderBottom:"1px solid rgba(255,255,255,0.06)", color:"#64748b" }}>
+    <div style={{ background:"#fff", border:"1.5px solid #e2e8f0", borderRadius:14, overflow:"hidden", marginBottom:10, boxShadow:"0 1px 4px rgba(26,58,107,0.05)" }}>
+      <div style={{ display:"flex", alignItems:"center", gap:8, padding:"10px 16px", borderBottom:"1px solid #f1f5f9", color:"#64748b", background:"#fafbfc" }}>
         {icon}<span style={{ fontSize:11, fontWeight:600 }}>{title}</span>
       </div>
       <div style={{ padding:"4px 16px 8px" }}>
         {rows.map((r,i) => (
-          <div key={i} style={{ display:"flex", justifyContent:"space-between", padding:"8px 0", borderBottom: i<rows.length-1 ? "1px solid rgba(255,255,255,0.04)" : "none" }}>
-            <span style={{ fontSize:10, color:"#475569", textTransform:"uppercase", letterSpacing:"0.1em", fontWeight:600 }}>{r.label}</span>
-            <span style={{ fontSize:12, fontWeight:500, color: r.accent || "#e2e8f0", textAlign:"right", maxWidth:"60%" }}>
-              {r.value || <span style={{ color:"#334155", fontStyle:"italic" }}>Not provided</span>}
+          <div key={i} style={{ display:"flex", justifyContent:"space-between", padding:"8px 0", borderBottom: i<rows.length-1 ? "1px solid #f1f5f9" : "none" }}>
+            <span style={{ fontSize:10, color:"#94a3b8", textTransform:"uppercase", letterSpacing:"0.1em", fontWeight:600 }}>{r.label}</span>
+            <span style={{ fontSize:12, fontWeight:500, color: r.accent || "#1a2236", textAlign:"right", maxWidth:"60%" }}>
+              {r.value || <span style={{ color:"#cbd5e1", fontStyle:"italic" }}>Not provided</span>}
             </span>
           </div>
         ))}
@@ -371,23 +389,23 @@ function StepReview({ data }) {
   return (
     <div>
       <Section icon={<UserIcon />} title="Contact Information" rows={[
-        { label:"Name",       value:`${data.firstName} ${data.lastName}` },
-        { label:"Email",      value:data.email },
-        { label:"Phone",      value:data.phone },
+        { label:"Name",        value:`${data.firstName} ${data.lastName}` },
+        { label:"Email",       value:data.email },
+        { label:"Phone",       value:data.phone },
         { label:"Contact via", value:data.contactMethod },
       ]} />
       <Section icon={<HomeIcon />} title="Property Details" rows={[
-        { label:"Property",        value:data.property },
-        { label:"Unit",            value:data.unit },
+        { label:"Property",         value:data.property },
+        { label:"Unit",             value:data.unit },
         { label:"Entry permission", value:data.entryPermission },
       ]} />
       <Section icon={<AlertIcon />} title="Issue Details" rows={[
         { label:"Issue Type",  value:data.issueType,   accent: issueItem?.accent },
         { label:"Urgency",     value:data.urgency,     accent: urgencyItem?.text },
         { label:"Description", value:data.description },
-        ...(data.previews?.length > 0 ? [{ label:"Photos", value:`${data.previews.length} file(s) attached`, accent:GOLD }] : []),
+        ...(data.previews?.length > 0 ? [{ label:"Photos", value:`${data.previews.length} file(s) attached`, accent:BLUE }] : []),
       ]} />
-      <p style={{ fontSize:11, color:"#475569", textAlign:"center", lineHeight:1.6, marginTop:12 }}>
+      <p style={{ fontSize:11, color:"#94a3b8", textAlign:"center", lineHeight:1.6, marginTop:12 }}>
         By submitting, you confirm all information is accurate. A ticket ID will be emailed to you.
       </p>
     </div>
@@ -400,8 +418,8 @@ function Confirmed({ ticketId }) {
     <div style={{ display:"flex", flexDirection:"column", alignItems:"center", padding:"32px 0", textAlign:"center" }} className="animate-fade-up">
       <div className="check-pop" style={{ marginBottom:20 }}>
         <div style={{ position:"relative", width:72, height:72 }}>
-          <div style={{ position:"absolute", inset:0, borderRadius:18, background:"rgba(201,168,92,0.3)", animation:"pulse-ring 2.5s ease-in-out infinite" }} />
-          <div style={{ position:"relative", width:72, height:72, borderRadius:18, display:"flex", alignItems:"center", justifyContent:"center", background:"linear-gradient(135deg, #C9A85C, #8a7740)", boxShadow:"0 8px 30px rgba(201,168,92,0.45)" }}>
+          <div style={{ position:"absolute", inset:0, borderRadius:18, background:"rgba(26,58,107,0.15)", animation:"pulse-ring 2.5s ease-in-out infinite" }} />
+          <div style={{ position:"relative", width:72, height:72, borderRadius:18, display:"flex", alignItems:"center", justifyContent:"center", background:"linear-gradient(135deg, #1a3a6b, #2d5a9e)", boxShadow:"0 8px 30px rgba(26,58,107,0.28)" }}>
             <svg width={32} height={32} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
               <polyline points="20 6 9 17 4 12" />
             </svg>
@@ -409,20 +427,22 @@ function Confirmed({ ticketId }) {
         </div>
       </div>
 
-      <div className="font-display" style={{ fontSize:24, fontWeight:700, color:"#fff", marginBottom:4 }}>Request Submitted</div>
+      <div className="font-display" style={{ fontSize:24, fontWeight:700, color:"#1a2236", marginBottom:4 }}>Request Submitted</div>
       <p style={{ fontSize:13, color:"#64748b", marginBottom:20, lineHeight:1.6, maxWidth:280 }}>
         Your maintenance request has been received and routed to the appropriate team.
       </p>
 
+      {/* Ticket ID chip */}
       <div style={{
-        background:"rgba(201,168,92,0.08)", border:"1px solid rgba(201,168,92,0.25)",
-        borderRadius:14, padding:"14px 32px", marginBottom:20
+        background:"rgba(74,144,217,0.06)", border:"1.5px solid rgba(74,144,217,0.2)",
+        borderRadius:14, padding:"14px 32px", marginBottom:20,
       }}>
-        <div style={{ fontSize:10, color:GOLD, textTransform:"uppercase", letterSpacing:"0.2em", marginBottom:4, opacity:0.7 }}>Ticket ID</div>
-        <div className="font-display" style={{ fontSize:26, fontWeight:700, color:GOLD }}>{ticketId}</div>
+        <div style={{ fontSize:10, color:BLUE, textTransform:"uppercase", letterSpacing:"0.2em", marginBottom:4, opacity:0.7 }}>Ticket ID</div>
+        <div className="font-display" style={{ fontSize:26, fontWeight:700, color:NAVY }}>{ticketId}</div>
       </div>
 
-      <div style={{ width:"100%", background:"rgba(19,29,46,0.7)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:14, padding:"14px 18px", textAlign:"left", marginBottom:20 }}>
+      {/* Status steps */}
+      <div style={{ width:"100%", background:"#fff", border:"1.5px solid #e2e8f0", borderRadius:14, padding:"14px 18px", textAlign:"left", marginBottom:20, boxShadow:"0 2px 8px rgba(26,58,107,0.05)" }}>
         {[
           { icon:"✅", text:"Ticket created and logged" },
           { icon:"📧", text:"Confirmation email sent to your inbox" },
@@ -431,18 +451,18 @@ function Confirmed({ ticketId }) {
         ].map((s,i) => (
           <div key={i} style={{ display:"flex", alignItems:"center", gap:10, marginBottom: i<3 ? 10 : 0 }}>
             <span style={{ fontSize:14 }}>{s.icon}</span>
-            <span style={{ fontSize:12, color:"#94a3b8" }}>{s.text}</span>
+            <span style={{ fontSize:12, color:"#64748b" }}>{s.text}</span>
           </div>
         ))}
       </div>
 
       <button onClick={() => window.location.reload()} style={{
-        padding:"10px 24px", borderRadius:12, background:"rgba(255,255,255,0.05)",
-        border:"1px solid rgba(255,255,255,0.1)", fontSize:13, color:"#94a3b8",
-        cursor:"pointer", fontFamily:"Outfit, sans-serif", transition:"all .2s"
+        padding:"10px 24px", borderRadius:10, background:"#f8f9fb",
+        border:"1.5px solid #e2e8f0", fontSize:13, color:"#64748b",
+        cursor:"pointer", fontFamily:"Outfit, sans-serif", transition:"all .2s",
       }}
-        onMouseEnter={e => { e.currentTarget.style.background="rgba(201,168,92,0.1)"; e.currentTarget.style.borderColor="rgba(201,168,92,0.3)"; e.currentTarget.style.color=GOLD; }}
-        onMouseLeave={e => { e.currentTarget.style.background="rgba(255,255,255,0.05)"; e.currentTarget.style.borderColor="rgba(255,255,255,0.1)"; e.currentTarget.style.color="#94a3b8"; }}
+        onMouseEnter={e => { e.currentTarget.style.background="rgba(74,144,217,0.08)"; e.currentTarget.style.borderColor="rgba(74,144,217,0.3)"; e.currentTarget.style.color=NAVY; }}
+        onMouseLeave={e => { e.currentTarget.style.background="#f8f9fb"; e.currentTarget.style.borderColor="#e2e8f0"; e.currentTarget.style.color="#64748b"; }}
       >
         Submit another request
       </button>
@@ -457,7 +477,11 @@ function ProgressBar({ step, total }) {
       {Array.from({ length:total }).map((_,i) => (
         <div key={i} style={{
           flex:1, height:3, borderRadius:99, transition:"all .3s",
-          background: i < step ? `linear-gradient(90deg, ${GOLD}, #b8964a)` : i === step ? "rgba(201,168,92,0.35)" : "rgba(255,255,255,0.07)"
+          background: i < step
+            ? "linear-gradient(90deg, #1a3a6b, #4a90d9)"
+            : i === step
+              ? "rgba(74,144,217,0.35)"
+              : "#e2e8f0",
         }} />
       ))}
     </div>
@@ -475,10 +499,10 @@ const STEP_ICONS = [
 
 // ── Main ──────────────────────────────────────────────────────────
 export default function TicketSubmissionForm() {
-  const [step, setStep] = useState(0);
+  const [step,      setStep]      = useState(0);
   const [submitted, setSubmitted] = useState(false);
-  const [ticketId, setTicketId] = useState("");
-  const [data, setData] = useState({
+  const [ticketId,  setTicketId]  = useState("");
+  const [data,      setData]      = useState({
     firstName:"", lastName:"", email:"", phone:"", contactMethod:"Email",
     property:"", unit:"", entryPermission:"",
     issueType:"", urgency:"", description:"", previews:[],
@@ -498,35 +522,37 @@ export default function TicketSubmissionForm() {
     setSubmitted(true);
   };
 
-  const ok = canProceed();
+  const ok     = canProceed();
   const isLast = step === STEPS.length - 1;
 
   return (
-    <div style={{ minHeight:"100vh", background:"#0a1224", display:"flex", alignItems:"flex-start", justifyContent:"center", padding:"32px 16px 48px", fontFamily:"Outfit, sans-serif" }}>
+    <div style={{ minHeight:"100vh", background:"#f8f9fb", display:"flex", alignItems:"flex-start", justifyContent:"center", padding:"32px 16px 48px", fontFamily:"Outfit, sans-serif" }}>
       <style>{CSS}</style>
       <BgDecor />
 
       <div style={{ width:"100%", maxWidth:520, position:"relative", zIndex:1 }} className="animate-fade-up">
 
-        {/* Floating shapes */}
-        <div className="animate-float" style={{ position:"absolute", top:-20, right:-16, width:44, height:44, borderRadius:12, pointerEvents:"none", background:"linear-gradient(135deg, rgba(201,168,92,0.28), rgba(201,168,92,0.04))", border:"1px solid rgba(201,168,92,0.2)" }} />
-        <div className="animate-float2" style={{ position:"absolute", bottom:80, left:-14, width:30, height:30, borderRadius:9, pointerEvents:"none", background:"linear-gradient(135deg, rgba(201,168,92,0.2), rgba(201,168,92,0.03))", border:"1px solid rgba(201,168,92,0.14)" }} />
-
         {/* Header */}
         <div style={{ display:"flex", alignItems:"center", gap:14, marginBottom:28 }}>
           <LogoMark />
           <div>
-            <div className="font-display" style={{ fontSize:20, color:"#fff", lineHeight:1.2 }}>Total Property Management</div>
-            <div style={{ fontSize:9, color:"#475569", textTransform:"uppercase", letterSpacing:"0.25em", marginTop:2 }}>Maintenance Request</div>
+            <div className="font-display" style={{ fontSize:20, color:"#1a2236", lineHeight:1.2 }}>Total Property Management</div>
+            <div style={{ fontSize:9, color:"#94a3b8", textTransform:"uppercase", letterSpacing:"0.25em", marginTop:2 }}>Maintenance Request</div>
           </div>
         </div>
 
         {/* Card */}
-        <div style={{ background:"rgba(19,29,46,0.88)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:22, overflow:"hidden", backdropFilter:"blur(20px)", boxShadow:"0 25px 60px -15px rgba(0,0,0,0.6)" }}>
+        <div style={{
+          background:"#fff",
+          border:"1.5px solid #e2e8f0",
+          borderRadius:22,
+          overflow:"hidden",
+          boxShadow:"0 4px 32px rgba(26,58,107,0.08), 0 1px 4px rgba(0,0,0,0.04)",
+        }}>
 
           {/* Step tabs */}
           {!submitted && (
-            <div style={{ display:"flex", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
+            <div style={{ display:"flex", borderBottom:"1.5px solid #f1f5f9" }}>
               {STEPS.map((s,i) => {
                 const done   = i < step;
                 const active = i === step;
@@ -534,20 +560,21 @@ export default function TicketSubmissionForm() {
                   <button key={s} onClick={() => done && setStep(i)} style={{
                     flex:1, display:"flex", flexDirection:"column", alignItems:"center", gap:4,
                     padding:"12px 4px", fontSize:9, textTransform:"uppercase", letterSpacing:"0.1em",
-                    fontWeight:600, transition:"all .2s", background:"none", fontFamily:"Outfit, sans-serif",
-                    borderBottom: active ? `2px solid ${GOLD}` : done ? "2px solid rgba(201,168,92,0.3)" : "2px solid transparent",
-                    color: active ? GOLD : done ? "rgba(201,168,92,0.6)" : "#334155",
-                    cursor: done ? "pointer" : "default"
+                    fontWeight:600, transition:"all .2s", background: active ? "#fff" : "#fafbfc",
+                    fontFamily:"Outfit, sans-serif",
+                    borderBottom: active ? `2px solid ${BLUE}` : done ? `2px solid rgba(74,144,217,0.3)` : "2px solid transparent",
+                    color: active ? NAVY : done ? "rgba(74,144,217,0.7)" : "#94a3b8",
+                    cursor: done ? "pointer" : "default",
+                    border: "none", borderBottom: active ? `2px solid ${BLUE}` : done ? `2px solid rgba(74,144,217,0.3)` : "2px solid transparent",
                   }}>
                     <span style={{
                       width:20, height:20, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center",
                       fontSize:9, fontWeight:700,
-                      background: done ? "rgba(201,168,92,0.2)" : active ? "rgba(201,168,92,0.15)" : "rgba(255,255,255,0.04)",
-                      color: done ? GOLD : active ? GOLD : "#334155"
+                      background: done ? "rgba(74,144,217,0.12)" : active ? "rgba(74,144,217,0.10)" : "#f1f5f9",
+                      color: done ? BLUE : active ? NAVY : "#94a3b8",
                     }}>
                       {done ? "✓" : i+1}
                     </span>
-                    <span style={{ display:"none" }}>{s}</span>
                   </button>
                 );
               })}
@@ -565,13 +592,13 @@ export default function TicketSubmissionForm() {
                 <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:22 }}>
                   <div style={{
                     width:32, height:32, borderRadius:10, display:"flex", alignItems:"center", justifyContent:"center",
-                    background:"rgba(201,168,92,0.12)", border:"1px solid rgba(201,168,92,0.25)", color:GOLD, flexShrink:0
+                    background:"rgba(74,144,217,0.10)", border:"1px solid rgba(74,144,217,0.2)", color:BLUE, flexShrink:0,
                   }}>
                     {STEP_ICONS[step]}
                   </div>
                   <div>
-                    <div style={{ fontSize:15, fontWeight:600, color:"#f1f5f9" }}>{STEPS[step]}</div>
-                    <div style={{ fontSize:11, color:"#475569", marginTop:2 }}>Step {step+1} of {STEPS.length}</div>
+                    <div style={{ fontSize:15, fontWeight:600, color:"#1a2236" }}>{STEPS[step]}</div>
+                    <div style={{ fontSize:11, color:"#94a3b8", marginTop:2 }}>Step {step+1} of {STEPS.length}</div>
                   </div>
                 </div>
 
@@ -585,12 +612,12 @@ export default function TicketSubmissionForm() {
                 <div style={{ display:"flex", gap:10, marginTop:22 }}>
                   {step > 0 && (
                     <button onClick={() => setStep(s=>s-1)} style={{
-                      display:"flex", alignItems:"center", gap:6, padding:"10px 16px", borderRadius:12,
-                      background:"rgba(255,255,255,0.04)", border:"1px solid rgba(255,255,255,0.08)",
-                      fontSize:13, color:"#64748b", cursor:"pointer", fontFamily:"Outfit, sans-serif", transition:"all .2s"
+                      display:"flex", alignItems:"center", gap:6, padding:"10px 16px", borderRadius:10,
+                      background:"#f8f9fb", border:"1.5px solid #e2e8f0",
+                      fontSize:13, color:"#64748b", cursor:"pointer", fontFamily:"Outfit, sans-serif", transition:"all .2s",
                     }}
-                      onMouseEnter={e => e.currentTarget.style.color="#94a3b8"}
-                      onMouseLeave={e => e.currentTarget.style.color="#64748b"}
+                      onMouseEnter={e => { e.currentTarget.style.color="#1a2236"; e.currentTarget.style.borderColor="#cbd5e1"; }}
+                      onMouseLeave={e => { e.currentTarget.style.color="#64748b"; e.currentTarget.style.borderColor="#e2e8f0"; }}
                     >
                       <ChevronLeft /> Back
                     </button>
@@ -600,18 +627,25 @@ export default function TicketSubmissionForm() {
                     disabled={!ok}
                     style={{
                       flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:8,
-                      padding:"11px 0", borderRadius:12, fontSize:13, fontWeight:600,
-                      fontFamily:"Outfit, sans-serif", cursor: ok ? "pointer" : "not-allowed", transition:"all .2s",
-                      background: ok
+                      padding:"11px 0", borderRadius:10, fontSize:13, fontWeight:600,
+                      fontFamily:"Outfit, sans-serif", transition:"all .2s",
+                      cursor: ok ? "pointer" : "not-allowed",
+                      background: !ok
+                        ? "#f1f5f9"
+                        : isLast
+                          ? "linear-gradient(135deg, #059669, #047857)"
+                          : "linear-gradient(135deg, #1a3a6b, #2d5a9e)",
+                      border: "none",
+                      color: ok ? "#fff" : "#94a3b8",
+                      boxShadow: ok
                         ? isLast
-                          ? "linear-gradient(135deg, #10b981, #059669)"
-                          : `linear-gradient(135deg, ${GOLD}, #b8964a)`
-                        : "rgba(255,255,255,0.04)",
-                      border: ok ? "none" : "1px solid rgba(255,255,255,0.07)",
-                      color: ok ? "#fff" : "#334155",
-                      boxShadow: ok ? `0 0 28px ${isLast ? "rgba(16,185,129,0.35)" : "rgba(201,168,92,0.35)"}` : "none",
-                      opacity: ok ? 1 : 0.6
+                          ? "0 4px 16px rgba(5,150,105,0.25)"
+                          : "0 4px 16px rgba(26,58,107,0.22)"
+                        : "none",
+                      opacity: ok ? 1 : 0.7,
                     }}
+                    onMouseEnter={e => { if (ok && !isLast) e.currentTarget.style.background="linear-gradient(135deg,#22497f,#3567b5)"; }}
+                    onMouseLeave={e => { if (ok && !isLast) e.currentTarget.style.background="linear-gradient(135deg,#1a3a6b,#2d5a9e)"; }}
                   >
                     {isLast ? (
                       <><svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="20,6 9,17 4,12"/></svg> Submit Request</>
@@ -625,16 +659,16 @@ export default function TicketSubmissionForm() {
           </div>
         </div>
 
-        <p style={{ textAlign:"center", fontSize:11, color:"#334155", marginTop:16 }}>
+        <p style={{ textAlign:"center", fontSize:11, color:"#94a3b8", marginTop:16 }}>
           Already submitted?{" "}
-          <span style={{ color:GOLD, cursor:"pointer" }}
+          <span style={{ color:BLUE, cursor:"pointer" }}
             onMouseEnter={e => e.currentTarget.style.textDecoration="underline"}
             onMouseLeave={e => e.currentTarget.style.textDecoration="none"}
           >Track your ticket →</span>
         </p>
 
-        <p style={{ textAlign:"center", fontSize:10, color:"#1e293b", marginTop:10 }}>
-          © {new Date().getFullYear()} Total Property Management Cleaners · Partner Portal
+        <p style={{ textAlign:"center", fontSize:10, color:"#cbd5e1", marginTop:10 }}>
+          © {new Date().getFullYear()} Total Property Management · Partner Portal
         </p>
       </div>
     </div>

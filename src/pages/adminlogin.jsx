@@ -4,6 +4,7 @@ import { BASE_URL } from "../baseurl";
 import { useToast, ToastContainer } from "../components/Toast";
 
 const api = axios.create({ baseURL: BASE_URL });
+
 const FEATURES = [
   "Intelligent ticket routing by issue type",
   "Real-time contractor dispatch & tracking",
@@ -11,6 +12,18 @@ const FEATURES = [
   "Full audit trail from submission to completion",
 ];
 
+// ── Colour tokens ─────────────────────────────────────────────────
+// Same design decision as AdminResetPage and AdminRegister: the left
+// decorative panel keeps its dark navy background because the dark/light
+// split is what gives the layout its visual structure. The right panel —
+// the functional form — is fully converted to the white/light theme.
+const BLUE = "#4a90d9";
+const NAVY = "#1a3a6b";
+
+// ── Icons ─────────────────────────────────────────────────────────
+// The EyeIcon and CheckIcon are simple enough that we keep them as
+// named components rather than the Ico helper — they have non-standard
+// child elements (circle, line vs path) that the helper doesn't support.
 const EyeIcon = ({ open }) => (
   <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
     {open ? (
@@ -28,6 +41,7 @@ const EyeIcon = ({ open }) => (
   </svg>
 );
 
+// CheckIcon renders white on coloured backgrounds (the checkbox and feature list dots).
 const CheckIcon = () => (
   <svg width={9} height={9} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
     <polyline points="20 6 9 17 4 12" />
@@ -47,45 +61,36 @@ const BuildingIcon = ({ color }) => (
   </svg>
 );
 
+// ── Main component ────────────────────────────────────────────────
 export default function AdminLogin() {
-  const [email, setEmail]       = useState("");
+  const [email,    setEmail]    = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [remember, setRemember] = useState(false);
-  const [loading, setLoading]   = useState(false);
-  const [error, setError]       = useState("");
+  const [loading,  setLoading]  = useState(false);
+  const [error,    setError]    = useState("");
   const { toasts, toast, removeToast } = useToast();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-  
-    if (!email || !password) {
-      toast("Please enter your email and password.", "warning");
-      return;
-    }
-  
+    if (!email || !password) { toast("Please enter your email and password.", "warning"); return; }
     setLoading(true);
     try {
       const res = await api.post("/auth/login", { email, password });
       const { token, user } = res.data;
-  
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user));
-  
       toast(`Welcome back, ${user.name}!`, "success");
-  
       setTimeout(() => {
         if (user.role === "admin")           window.location.href = "/admin/dashboard";
         else if (user.role === "tenant")     window.location.href = "/tenant/dashboard";
         else if (user.role === "contractor") window.location.href = "/contractor";
         else                                 window.location.href = "/dashboard";
       }, 1000);
-  
     } catch (err) {
       const status = err.response?.status;
       const msg    = err.response?.data?.message || "Login failed. Please try again.";
-  
       if (status === 401 || status === 400) {
         setError("Invalid email or password.");
         toast("Invalid email or password.", "error");
@@ -101,115 +106,132 @@ export default function AdminLogin() {
     }
   };
 
+  // ── Shared CSS ─────────────────────────────────────────────────
+  // The input class is now called "al-input" and uses the light-theme
+  // pattern: #f8f9fb at rest, white with a blue ring on focus.
+  // The autofill override uses #f8f9fb as the box-shadow background so
+  // browsers don't flash their own yellow fill on the white input.
+  const sharedCSS = `
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+    .al-font-display { font-family: 'Playfair Display', serif; }
+    @keyframes al-float  { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-20px) rotate(5deg)} }
+    @keyframes al-float2 { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-14px) rotate(-4deg)} }
+    @keyframes al-fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes al-pulse-ring { 0%{transform:scale(0.95);opacity:.5} 50%{transform:scale(1.05);opacity:.15} 100%{transform:scale(0.95);opacity:.5} }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .al-float      { animation: al-float 6s ease-in-out infinite; }
+    .al-float2     { animation: al-float2 8s ease-in-out infinite; }
+    .al-fade-up    { animation: al-fadeUp .6s ease forwards; }
+    .al-fade-up-1  { animation: al-fadeUp .6s .1s ease both; }
+    .al-fade-up-2  { animation: al-fadeUp .6s .2s ease both; }
+    .al-fade-up-4  { animation: al-fadeUp .6s .4s ease both; }
+    .al-pulse-ring { animation: al-pulse-ring 2.5s ease-in-out infinite; }
+
+    /* Light-theme input — #f8f9fb at rest, white on focus with a blue ring */
+    .al-input {
+      width: 100%;
+      padding: 11px 12px 11px 40px;
+      background: #f8f9fb;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      color: #1a2236;
+      font-size: 14px;
+      outline: none;
+      font-family: 'Outfit', sans-serif;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+      box-sizing: border-box;
+    }
+    .al-input::placeholder { color: #94a3b8; }
+    .al-input:focus {
+      border-color: #4a90d9 !important;
+      box-shadow: 0 0 0 3px rgba(74,144,217,0.12) !important;
+      background: #fff !important;
+    }
+    /* Cancel the browser's yellow autofill background */
+    .al-input:-webkit-autofill,
+    .al-input:-webkit-autofill:hover,
+    .al-input:-webkit-autofill:focus {
+      -webkit-text-fill-color: #1a2236;
+      -webkit-box-shadow: 0 0 0px 1000px #f8f9fb inset;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    /* Portal buttons — light grey resting state matching the suite's
+       secondary action pattern */
+    .al-portal-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: background .2s;
+    }
+    .al-portal-btn:hover { background: rgba(74,144,217,0.05); }
+  `;
+
   return (
-    <div
-      className="min-h-screen flex"
-      style={{ background: "#0a1224", fontFamily: "'Outfit', sans-serif" }}
-    >
+    <div style={{ minHeight: "100vh", display: "flex", fontFamily: "'Outfit', sans-serif" }}>
       <ToastContainer toasts={toasts} removeToast={removeToast} />
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
-        .al-font-display { font-family: 'Playfair Display', serif; }
-        @keyframes al-float  { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-20px) rotate(5deg)} }
-        @keyframes al-float2 { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-14px) rotate(-4deg)} }
-        @keyframes al-fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
-        @keyframes al-pulse-ring { 0%{transform:scale(0.95);opacity:.6} 50%{transform:scale(1.05);opacity:.2} 100%{transform:scale(0.95);opacity:.6} }
-        .al-float        { animation: al-float 6s ease-in-out infinite; }
-        .al-float2       { animation: al-float2 8s ease-in-out infinite; }
-        .al-fade-up      { animation: al-fadeUp .6s ease forwards; }
-        .al-fade-up-1    { animation: al-fadeUp .6s .1s ease both; }
-        .al-fade-up-2    { animation: al-fadeUp .6s .2s ease both; }
-        .al-fade-up-3    { animation: al-fadeUp .6s .3s ease both; }
-        .al-fade-up-4    { animation: al-fadeUp .6s .4s ease both; }
-        .al-pulse-ring   { animation: al-pulse-ring 2.5s ease-in-out infinite; }
-        .al-input {
-          width: 100%; padding: 11px 12px 11px 40px;
-          background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);
-          border-radius: 12px; color: #f1f5f9; font-size: 14px; outline: none;
-          font-family: 'Outfit', sans-serif; transition: border-color .2s;
-        }
-        .al-input::placeholder { color: #475569; }
-        .al-input:focus { border-color: rgba(201,168,92,0.6); }
-        .al-input:-webkit-autofill,
-        .al-input:-webkit-autofill:hover,
-        .al-input:-webkit-autofill:focus {
-          -webkit-text-fill-color: #f1f5f9;
-          -webkit-box-shadow: 0 0 0px 1000px #131d2e inset;
-          transition: background-color 5000s ease-in-out 0s;
-        }
-        .al-sso-btn {
-          display: flex; align-items: center; justify-content: center; gap: 10px;
-          padding: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);
-          background: rgba(255,255,255,0.04); color: #94a3b8; font-size: 13px;
-          font-weight: 500; font-family: 'Outfit', sans-serif; cursor: pointer;
-          transition: background .2s, border-color .2s;
-        }
-        .al-sso-btn:hover { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.14); }
-        .al-portal-btn {
-          width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 10px;
-          border-radius: 10px; border: none; background: transparent; cursor: pointer;
-          text-align: left; transition: background .2s;
-        }
-        .al-portal-btn:hover { background: rgba(255,255,255,0.04); }
-      `}</style>
+      <style>{sharedCSS}</style>
 
-      {/* ── Left panel ── */}
-      <div
-        className="hidden lg:flex w-[52%] relative flex-col justify-between p-10 overflow-hidden"
-        style={{ background: "#060c18" }}
-      >
-        {/* Grid */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            opacity: 0.03,
-            backgroundImage: `linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),
-              linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px)`,
-            backgroundSize: "48px 48px",
-          }}
-        />
-        {/* Glows */}
-        <div className="absolute pointer-events-none" style={{ top: -80, left: -80, width: 380, height: 380, borderRadius: "50%", background: "radial-gradient(circle,rgba(201,168,92,0.18),transparent 70%)" }} />
-        <div className="absolute pointer-events-none" style={{ bottom: -60, right: -60, width: 280, height: 280, borderRadius: "50%", background: "radial-gradient(circle,rgba(201,168,92,0.09),transparent 70%)" }} />
+      {/* ── LEFT PANEL (dark, decorative) ────────────────────────
+          Kept dark intentionally — see AdminResetPage and AdminRegister
+          for the design rationale. Gold accents swap to blue for
+          consistency with the navbar and button branding in the suite. */}
+      <div className="hidden lg:flex flex-col justify-between p-10 overflow-hidden"
+        style={{ width: "52%", background: "#060c18", position: "relative" }}>
+
+        {/* Subtle dot grid */}
+        <div style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: 0.03, backgroundImage: "linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px)", backgroundSize: "48px 48px" }} />
+        {/* Radial glows — blue instead of gold */}
+        <div style={{ position: "absolute", top: -80, left: -80, width: 380, height: 380, borderRadius: "50%", background: "radial-gradient(circle,rgba(74,144,217,0.12),transparent 70%)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", bottom: -60, right: -60, width: 280, height: 280, borderRadius: "50%", background: "radial-gradient(circle,rgba(74,144,217,0.07),transparent 70%)", pointerEvents: "none" }} />
         {/* Floating shapes */}
-        <div className="al-float absolute pointer-events-none" style={{ top: 60, right: 40, width: 56, height: 56, borderRadius: 14, background: "linear-gradient(135deg,rgba(201,168,92,0.28),rgba(201,168,92,0.05))", border: "1px solid rgba(201,168,92,0.22)" }} />
-        <div className="al-float2 absolute pointer-events-none" style={{ bottom: 120, left: 32, width: 40, height: 40, borderRadius: 10, background: "linear-gradient(135deg,rgba(201,168,92,0.18),rgba(201,168,92,0.03))", border: "1px solid rgba(201,168,92,0.15)" }} />
+        <div className="al-float" style={{ position: "absolute", top: 60, right: 40, width: 56, height: 56, borderRadius: 14, pointerEvents: "none", background: "linear-gradient(135deg,rgba(74,144,217,0.25),rgba(74,144,217,0.05))", border: "1px solid rgba(74,144,217,0.2)" }} />
+        <div className="al-float2" style={{ position: "absolute", bottom: 120, left: 32, width: 40, height: 40, borderRadius: 10, pointerEvents: "none", background: "linear-gradient(135deg,rgba(74,144,217,0.18),rgba(74,144,217,0.03))", border: "1px solid rgba(74,144,217,0.14)" }} />
 
-        {/* Logo */}
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="relative" style={{ width: 44, height: 44 }}>
-            <div className="al-pulse-ring absolute inset-0" style={{ borderRadius: 11, background: "rgba(201,168,92,0.35)" }} />
-            <div className="relative flex items-center justify-center" style={{ width: 44, height: 44, borderRadius: 11, background: "linear-gradient(135deg,#C9A85C,#8a7740)", boxShadow: "0 8px 28px rgba(201,168,92,0.4)" }}>
+        {/* Brand mark — navy gradient works on the dark background and
+            matches the logo in the right panel */}
+        <div style={{ position: "relative", zIndex: 10, display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ position: "relative", width: 44, height: 44 }}>
+            <div className="al-pulse-ring" style={{ position: "absolute", inset: 0, borderRadius: 11, background: "rgba(26,58,107,0.35)" }} />
+            <div style={{ position: "relative", width: 44, height: 44, borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg,#1a3a6b,#2d5a9e)", boxShadow: "0 8px 28px rgba(26,58,107,0.4)" }}>
               <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                <rect x="4" y="2" width="16" height="20" rx="2" />
-                <line x1="9" y1="22" x2="9" y2="2" /><line x1="15" y1="22" x2="15" y2="2" />
-                <line x1="4" y1="8" x2="9" y2="8" /><line x1="15" y1="8" x2="20" y2="8" />
+                <rect x="4" y="2" width="16" height="20" rx="2"/>
+                <line x1="9" y1="22" x2="9" y2="2"/><line x1="15" y1="22" x2="15" y2="2"/>
+                <line x1="4" y1="8" x2="9" y2="8"/><line x1="15" y1="8" x2="20" y2="8"/>
               </svg>
             </div>
           </div>
           <div>
             <div className="al-font-display" style={{ color: "#fff", fontSize: 18, fontWeight: 700, lineHeight: 1.1 }}>PropTrack</div>
-            <div style={{ fontSize: 10, letterSpacing: "0.25em", textTransform: "uppercase", color: "#C9A85C", marginTop: 2 }}>Admin Center</div>
+            <div style={{ fontSize: 10, letterSpacing: "0.25em", textTransform: "uppercase", color: BLUE, marginTop: 2 }}>Admin Center</div>
           </div>
         </div>
 
-        {/* Hero */}
-        <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 mb-5" style={{ padding: "6px 12px", borderRadius: 999, background: "rgba(201,168,92,0.12)", border: "1px solid rgba(201,168,92,0.25)", color: "#C9A85C", fontSize: 11, fontWeight: 600 }}>
-            <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+        {/* Hero copy */}
+        <div style={{ position: "relative", zIndex: 10 }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 12px", borderRadius: 999, background: "rgba(74,144,217,0.12)", border: "1px solid rgba(74,144,217,0.25)", color: BLUE, fontSize: 11, fontWeight: 600, marginBottom: 20 }}>
+            <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             Admin Control Center
           </div>
           <h1 className="al-font-display" style={{ fontSize: 32, fontWeight: 700, color: "#fff", lineHeight: 1.2, margin: "0 0 14px" }}>
             Property management,<br />
-            <span style={{ color: "#C9A85C" }}>intelligently routed.</span>
+            <span style={{ color: BLUE }}>intelligently routed.</span>
           </h1>
           <p style={{ color: "#64748b", fontSize: 14, lineHeight: 1.7, margin: "0 0 24px", maxWidth: 360 }}>
             One platform to submit, route, dispatch, and resolve every maintenance issue across your entire property portfolio.
           </p>
-          <div className="flex flex-col gap-2.5">
+          {/* Feature checklist */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {FEATURES.map((f, i) => (
-              <div key={i} className="flex items-center gap-2.5">
-                <div className="flex items-center justify-center flex-shrink-0" style={{ width: 20, height: 20, borderRadius: "50%", background: "rgba(201,168,92,0.15)", border: "1px solid rgba(201,168,92,0.3)" }}>
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <div style={{ width: 20, height: 20, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(74,144,217,0.15)", border: "1px solid rgba(74,144,217,0.3)" }}>
                   <CheckIcon />
                 </div>
                 <span style={{ color: "#64748b", fontSize: 12 }}>{f}</span>
@@ -218,12 +240,12 @@ export default function AdminLogin() {
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="relative z-10 grid grid-cols-3 gap-2.5">
+        {/* Stats strip at the bottom */}
+        <div style={{ position: "relative", zIndex: 10, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
           {[
-            { val: "5",   label: "Properties" },
-            { val: "147", label: "Tickets This Month" },
-            { val: "94%", label: "Accept Rate" },
+            { val: "5",   label: "Properties"          },
+            { val: "147", label: "Tickets This Month"  },
+            { val: "94%", label: "Accept Rate"         },
           ].map((s, i) => (
             <div key={i} style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 12, padding: "12px 14px" }}>
               <div style={{ fontSize: 20, fontWeight: 700, color: "#fff" }}>{s.val}</div>
@@ -233,159 +255,181 @@ export default function AdminLogin() {
         </div>
       </div>
 
-      {/* ── Right panel ── */}
-      <div className="flex-1 flex items-center justify-center px-6 py-10" style={{ position: "relative", overflow: "hidden" }}>
-        {/* Bg glow */}
-        <div className="absolute pointer-events-none" style={{ top: 0, left: "50%", transform: "translateX(-50%)", width: 400, height: 400, borderRadius: "50%", background: "radial-gradient(circle,rgba(201,168,92,0.08),transparent 70%)" }} />
+      {/* ── RIGHT PANEL (white, functional form) ──────────────────
+          This is the converted area. The background is now #f8f9fb and
+          the form card is white with a light border — matching the
+          Register page exactly. Every interactive element follows the
+          same blue focus / navy CTA pattern used throughout the suite. */}
+      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "40px 24px", position: "relative", overflow: "hidden", background: "#f8f9fb" }}>
+        {/* Subtle radial glow — same as the Register page's BgDecor */}
+        <div style={{ position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)", width: 480, height: 320, borderRadius: "50%", background: "radial-gradient(ellipse,rgba(74,144,217,0.07),transparent 70%)", filter: "blur(40px)", pointerEvents: "none" }} />
 
-        <div className="w-full relative z-10" style={{ maxWidth: 360 }}>
+        <div style={{ width: "100%", maxWidth: 360, position: "relative", zIndex: 1 }}>
 
-          {/* Mobile logo */}
-          <div className="lg:hidden flex items-center gap-2.5 mb-8">
-            <div className="relative" style={{ width: 40, height: 40 }}>
-              <div className="al-pulse-ring absolute inset-0" style={{ borderRadius: 10, background: "rgba(201,168,92,0.35)" }} />
-              <div className="relative flex items-center justify-center" style={{ width: 40, height: 40, borderRadius: 10, background: "linear-gradient(135deg,#C9A85C,#8a7740)" }}>
+          {/* Mobile logo — visible when the left panel is hidden */}
+          <div className="lg:hidden" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 32 }}>
+            <div style={{ position: "relative", width: 40, height: 40 }}>
+              <div className="al-pulse-ring" style={{ position: "absolute", inset: 0, borderRadius: 10, background: "rgba(26,58,107,0.15)" }} />
+              <div style={{ position: "relative", width: 40, height: 40, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg,#1a3a6b,#2d5a9e)" }}>
                 <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="4" y="2" width="16" height="20" rx="2" />
-                  <line x1="9" y1="22" x2="9" y2="2" /><line x1="15" y1="22" x2="15" y2="2" />
-                  <line x1="4" y1="8" x2="9" y2="8" /><line x1="15" y1="8" x2="20" y2="8" />
+                  <rect x="4" y="2" width="16" height="20" rx="2"/>
+                  <line x1="9" y1="22" x2="9" y2="2"/><line x1="15" y1="22" x2="15" y2="2"/>
+                  <line x1="4" y1="8" x2="9" y2="8"/><line x1="15" y1="8" x2="20" y2="8"/>
                 </svg>
               </div>
             </div>
             <div>
-              <div className="al-font-display" style={{ color: "#fff", fontSize: 17, fontWeight: 700 }}>PropTrack</div>
-              <div style={{ fontSize: 9, letterSpacing: "0.25em", textTransform: "uppercase", color: "#C9A85C" }}>Admin Center</div>
+              <div className="al-font-display" style={{ color: "#1a2236", fontSize: 17, fontWeight: 700 }}>PropTrack</div>
+              <div style={{ fontSize: 9, letterSpacing: "0.25em", textTransform: "uppercase", color: BLUE }}>Admin Center</div>
             </div>
           </div>
 
-          {/* Header */}
-          <div className="al-fade-up" style={{ marginBottom: 28 }}>
-            <h2 style={{ fontSize: 22, fontWeight: 700, color: "#f1f5f9", margin: "0 0 4px" }}>Welcome back</h2>
-            <p style={{ fontSize: 13, color: "#475569", margin: 0 }}>Sign in to your admin account</p>
-          </div>
+          {/* Form card — white card with border, same as Register page */}
+          <div style={{ background: "#fff", border: "1.5px solid #e2e8f0", borderRadius: 18, padding: "32px 28px", boxShadow: "0 4px 32px rgba(26,58,107,0.08), 0 1px 4px rgba(0,0,0,0.04)" }}>
 
-          {/* Error */}
-          {error && (
-            <div className="flex items-center gap-2 mb-4" style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", color: "#fca5a5", fontSize: 13 }}>
-              <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ flexShrink: 0 }}><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
-              {error}
+            {/* Card header */}
+            <div className="al-fade-up" style={{ marginBottom: 24 }}>
+              <h2 style={{ fontSize: 22, fontWeight: 700, color: "#1a2236", margin: "0 0 4px" }}>Welcome back</h2>
+              <p style={{ fontSize: 13, color: "#94a3b8", margin: 0 }}>Sign in to your admin account</p>
             </div>
-          )}
 
-          <form onSubmit={handleSubmit} className="al-fade-up-1 flex flex-col gap-4">
-
-            {/* Email */}
-            <div>
-              <label style={{ display: "block", fontSize: 11, fontWeight: 600, color: "#94a3b8", marginBottom: 7, textTransform: "uppercase", letterSpacing: "0.08em" }}>
-                Email Address
-              </label>
-              <div className="relative">
-                <svg className="absolute" style={{ left: 13, top: "50%", transform: "translateY(-50%)", color: "#475569" }} width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="admin@proptrack.com" className="al-input" />
+            {/* Inline error banner — red tint on white background.
+                The colour is lightened to #dc2626 for readability vs
+                the original #fca5a5 which is too pale on white. */}
+            {error && (
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, padding: "10px 14px", borderRadius: 10, background: "rgba(220,38,38,0.06)", border: "1px solid rgba(220,38,38,0.18)", color: "#dc2626", fontSize: 13 }}>
+                <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ flexShrink: 0 }}>
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                {error}
               </div>
-            </div>
+            )}
 
-            {/* Password */}
-            <div>
-              <div className="flex items-center justify-between" style={{ marginBottom: 7 }}>
-                <label style={{ fontSize: 11, fontWeight: 600, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.08em" }}>Password</label>
-                <button onClick={()=>{
-                  window.location.href='/admin/reset'
-                }} type="button" style={{ fontSize: 11, color: "#C9A85C", background: "none", border: "none", cursor: "pointer", fontFamily: "'Outfit',sans-serif" }}>
-                  Forgot password?
-                </button>
-              </div>
-              <div className="relative">
-                <svg className="absolute" style={{ left: 13, top: "50%", transform: "translateY(-50%)", color: "#475569" }} width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
-                <input type={showPass ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" className="al-input" style={{ paddingRight: 44 }} />
-                <button type="button" onClick={() => setShowPass(p => !p)} className="absolute" style={{ right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#475569" }}>
-                  <EyeIcon open={showPass} />
-                </button>
-              </div>
-            </div>
+            <form onSubmit={handleSubmit} className="al-fade-up-1" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
-            {/* Remember me */}
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setRemember(r => !r)}
-                className="flex items-center justify-center flex-shrink-0"
-                style={{
-                  width: 16, height: 16, borderRadius: 4, border: remember ? "1px solid #C9A85C" : "1px solid rgba(255,255,255,0.12)",
-                  background: remember ? "#C9A85C" : "rgba(255,255,255,0.04)", cursor: "pointer", transition: "all .2s",
-                }}
-              >
-                {remember && <CheckIcon />}
-              </button>
-              <span style={{ fontSize: 12, color: "#475569" }}>Remember me for 30 days</span>
-            </div>
-
-            {/* Submit */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex items-center justify-center gap-2"
-              style={{
-                width: "100%", padding: "12px", borderRadius: 12, border: "none", cursor: loading ? "not-allowed" : "pointer",
-                background: "linear-gradient(135deg,#C9A85C,#b8964a)", color: "#fff", fontSize: 14, fontWeight: 600,
-                fontFamily: "'Outfit',sans-serif", boxShadow: "0 0 30px rgba(201,168,92,0.35)",
-                opacity: loading ? 0.65 : 1, transition: "box-shadow .2s, opacity .2s",
-              }}
-              onMouseEnter={e => !loading && (e.currentTarget.style.boxShadow = "0 0 44px rgba(201,168,92,0.55)")}
-              onMouseLeave={e => (e.currentTarget.style.boxShadow = "0 0 30px rgba(201,168,92,0.35)")}
-            >
-              {loading ? (
-                <>
-                  <svg style={{ animation: "spin 1s linear infinite" }} width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round">
-                    <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+              {/* Email field */}
+              <div>
+                <label style={{ display: "block", fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 7, textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                  Email Address
+                </label>
+                <div style={{ position: "relative" }}>
+                  {/* The icon colour uses #94a3b8 on white rather than #475569
+                      because #475569 is too dark against the light input bg */}
+                  <svg style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }} width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                    <polyline points="22,6 12,13 2,6"/>
                   </svg>
-                  Signing in…
-                </>
-              ) : (
-                <>
-                  Sign In to Dashboard
-                  <ArrowIcon />
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Divider */}
-          <div className="al-fade-up-2 flex items-center gap-3" style={{ margin: "20px 0" }}>
-            <div style={{ flex: 1, height: 1, background: "rgba(255,255,255,0.06)" }} />
-            <span style={{ fontSize: 11, color: "#334155" }}>or continue with</span>
-            <div style={{ flex: 1, height: 1, background: "rgba(255,255,255,0.06)" }} />
-          </div>
-
-         
-
-          {/* Other portals */}
-          <div className="al-fade-up-4" style={{ marginTop: 20, padding: 14, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 14 }}>
-            <p style={{ fontSize: 10, color: "#334155", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.1em", margin: "0 0 10px" }}>Other portals</p>
-            {[
-              { label: "Tenant Portal",     desc: "Submit & track maintenance requests", color: "#10b981", bg: "rgba(16,185,129,0.12)" },
-              { label: "Contractor Portal", desc: "View & manage assigned jobs",          color: "#C9A85C", bg: "rgba(201,168,92,0.12)" },
-            ].map(p => (
-              <button key={p.label} type="button" className="al-portal-btn">
-                <div className="flex items-center justify-center flex-shrink-0" style={{ width: 28, height: 28, borderRadius: 8, background: p.bg }}>
-                  <BuildingIcon color={p.color} />
+                  <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="admin@proptrack.com" className="al-input" />
                 </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: p.color }}>{p.label}</div>
-                  <div style={{ fontSize: 10, color: "#334155" }}>{p.desc}</div>
+              </div>
+
+              {/* Password field */}
+              <div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 7 }}>
+                  <label style={{ fontSize: 11, fontWeight: 600, color: "#475569", textTransform: "uppercase", letterSpacing: "0.08em" }}>Password</label>
+                  {/* Forgot password link — blue instead of gold */}
+                  <button type="button" onClick={() => { window.location.href = "/admin/reset"; }}
+                    style={{ fontSize: 11, color: BLUE, background: "none", border: "none", cursor: "pointer", fontFamily: "'Outfit',sans-serif" }}>
+                    Forgot password?
+                  </button>
                 </div>
-                <ArrowIcon />
+                <div style={{ position: "relative" }}>
+                  <svg style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }} width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <rect x="3" y="11" width="18" height="11" rx="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                  </svg>
+                  {/* Password input with reveal toggle. paddingRight leaves room
+                      for the eye button so the typed text never overlaps it. */}
+                  <input type={showPass ? "text" : "password"} value={password}
+                    onChange={e => setPassword(e.target.value)} placeholder="Enter your password"
+                    className="al-input" style={{ paddingRight: 44 }} />
+                  <button type="button" onClick={() => setShowPass(p => !p)}
+                    style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#94a3b8" }}>
+                    <EyeIcon open={showPass} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Remember me — checkbox uses a blue fill when checked,
+                  matching the checkbox pattern in AdminRegister */}
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <button type="button" onClick={() => setRemember(r => !r)}
+                  style={{
+                    width: 16, height: 16, borderRadius: 4, flexShrink: 0,
+                    border: `1.5px solid ${remember ? BLUE : "#e2e8f0"}`,
+                    background: remember ? BLUE : "#fff",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    cursor: "pointer", transition: "all .2s",
+                  }}>
+                  {remember && <CheckIcon />}
+                </button>
+                <span style={{ fontSize: 12, color: "#64748b" }}>Remember me for 30 days</span>
+              </div>
+
+              {/* Sign In CTA — navy gradient, matching every other primary button */}
+              <button type="submit" disabled={loading}
+                style={{
+                  width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                  padding: "12px", borderRadius: 10, border: "none",
+                  cursor: loading ? "not-allowed" : "pointer",
+                  background: loading ? "#e2e8f0" : "linear-gradient(135deg,#1a3a6b,#2d5a9e)",
+                  color: loading ? "#94a3b8" : "#fff",
+                  fontSize: 14, fontWeight: 600, fontFamily: "'Outfit',sans-serif",
+                  boxShadow: loading ? "none" : "0 4px 16px rgba(26,58,107,0.22)",
+                  opacity: loading ? 0.65 : 1, transition: "background .2s, box-shadow .2s",
+                }}
+                onMouseEnter={e => { if (!loading) { e.currentTarget.style.background = "linear-gradient(135deg,#22497f,#3567b5)"; e.currentTarget.style.boxShadow = "0 6px 20px rgba(26,58,107,0.28)"; } }}
+                onMouseLeave={e => { if (!loading) { e.currentTarget.style.background = "linear-gradient(135deg,#1a3a6b,#2d5a9e)"; e.currentTarget.style.boxShadow = "0 4px 16px rgba(26,58,107,0.22)"; } }}>
+                {loading ? (
+                  <>
+                    <svg style={{ animation: "spin 1s linear infinite" }} width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round">
+                      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                    </svg>
+                    Signing in…
+                  </>
+                ) : (
+                  <>Sign In to Dashboard <ArrowIcon /></>
+                )}
               </button>
-            ))}
+            </form>
+
+            {/* Divider — a thin line with centred text, like the Register page uses */}
+            <div className="al-fade-up-2" style={{ display: "flex", alignItems: "center", gap: 12, margin: "20px 0" }}>
+              <div style={{ flex: 1, height: 1, background: "#f1f5f9" }} />
+              <span style={{ fontSize: 11, color: "#94a3b8" }}>or access other portals</span>
+              <div style={{ flex: 1, height: 1, background: "#f1f5f9" }} />
+            </div>
+
+            {/* Other portals panel — each portal is a button row with a coloured
+                icon, a label, and an arrow. On a white background we swap the
+                panel's dark glass background for a #f8f9fb light panel. */}
+            <div className="al-fade-up-4" style={{ padding: 14, background: "#f8f9fb", border: "1.5px solid #e2e8f0", borderRadius: 14 }}>
+              <p style={{ fontSize: 10, color: "#94a3b8", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.1em", margin: "0 0 10px" }}>Other portals</p>
+              {[
+                { label: "Tenant Portal",     desc: "Submit & track maintenance requests", color: "#059669", bg: "rgba(16,185,129,0.10)" },
+                { label: "Contractor Portal", desc: "View & manage assigned jobs",          color: BLUE,      bg: "rgba(74,144,217,0.10)" },
+              ].map(p => (
+                <button key={p.label} type="button" className="al-portal-btn">
+                  <div style={{ width: 28, height: 28, borderRadius: 8, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: p.bg }}>
+                    <BuildingIcon color={p.color} />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    {/* Portal name in the portal's accent colour */}
+                    <div style={{ fontSize: 12, fontWeight: 600, color: p.color }}>{p.label}</div>
+                    {/* Description in the standard muted text colour */}
+                    <div style={{ fontSize: 10, color: "#94a3b8" }}>{p.desc}</div>
+                  </div>
+                  <span style={{ color: "#94a3b8" }}><ArrowIcon /></span>
+                </button>
+              ))}
+            </div>
           </div>
 
-          <p style={{ textAlign: "center", fontSize: 11, color: "#1e293b", marginTop: 20 }}>
+          <p style={{ textAlign: "center", fontSize: 11, color: "#94a3b8", marginTop: 16 }}>
             © 2026 PropTrack · All rights reserved
           </p>
         </div>
       </div>
-
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 }

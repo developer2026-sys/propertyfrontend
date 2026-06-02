@@ -2,16 +2,17 @@ import { useState, useEffect } from "react";
 import AdminLayout from "../components/AdminLayout";
 import { BASE_URL } from "../baseurl";
 
-const GOLD     = "#C9A85C";
-const BG_MAIN  = "#0a1224";
-const BG_CARD  = "rgba(255,255,255,0.03)";
-const BG_MODAL = "#0d1829";
-const BORDER   = "rgba(255,255,255,0.07)";
-
-const goldBtn = {
-  background: "linear-gradient(135deg, #C9A85C, #b8964a)",
-  boxShadow: "0 0 20px rgba(201,168,92,0.3)",
-};
+// ── Colour tokens ─────────────────────────────────────────────────
+// All dark tokens replaced with light-theme equivalents consistent
+// with the rest of the converted suite.
+const BLUE     = "#4a90d9";
+const NAVY     = "#1a3a6b";
+const BG_CARD  = "#fff";
+const BG_MODAL = "#fff";
+const BORDER   = "#e2e8f0";
+const TEXT_MAIN = "#1a2236";
+const TEXT_DIM  = "#94a3b8";
+const TEXT_MID  = "#64748b";
 
 // ── Icons ─────────────────────────────────────────────────────────
 const Ico = ({ d, size = 16, sw = 2 }) => (
@@ -20,106 +21,122 @@ const Ico = ({ d, size = 16, sw = 2 }) => (
     {Array.isArray(d) ? d.map((p, i) => <path key={i} d={p} />) : <path d={d} />}
   </svg>
 );
-const SearchIcon  = () => <Ico size={14} d="M11 17a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM21 21l-4.35-4.35" />;
-const EditIcon    = () => <Ico size={13} d={["M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7","M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"]} />;
-const PlusIcon    = () => <Ico size={14} d={["M12 5v14","M5 12h14"]} />;
-const XIcon       = () => <Ico size={14} d="M18 6L6 18M6 6l12 12" />;
-const NoteIcon    = () => <Ico size={13} d={["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z","M14 2v6h6","M16 13H8","M16 17H8","M10 9H8"]} />;
-const AlertIcon   = () => <Ico size={13} d={["M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z","M12 9v4","M12 17h.01"]} />;
+const ChevronRight = () => <Ico size={13} d="M9 18l6-6-6-6" />;
+const XIcon        = () => <Ico size={14} d="M18 6L6 18M6 6l12 12" />;
+const EditIcon     = () => <Ico size={14} d={["M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7","M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"]} />;
+const TrashIcon    = () => <Ico size={14} d={["M3 6h18","M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6","M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"]} />;
+const PhoneIcon    = () => <Ico size={13} d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />;
+const BuildingIcon = () => <Ico size={13} d={["M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"]} />;
+const KeyIcon      = () => <Ico size={13} d={["M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"]} />;
 
-// ── Style maps ────────────────────────────────────────────────────
-const priorityStyles = {
-  emergency: "bg-red-500/10 text-red-400 border-red-500/20",
-  high:      "bg-amber-500/10 text-amber-400 border-amber-500/20",
-  normal:    "bg-[rgba(201,168,92,0.1)] text-[#C9A85C] border-[rgba(201,168,92,0.2)]",
+// ── Lease status badge styles — readable on white ─────────────────
+// The original code used Tailwind class strings like
+// "bg-emerald-500/10 text-emerald-400". Those text colours are fine on
+// dark backgrounds but become too light on white. We switch to plain
+// style objects with darker, more saturated text values.
+const leaseStyleMap = {
+  active:   { bg: "rgba(16,185,129,0.08)",  text: "#059669", border: "rgba(16,185,129,0.2)"  },
+  inactive: { bg: "rgba(100,116,139,0.08)", text: "#64748b", border: "rgba(100,116,139,0.2)" },
+  pending:  { bg: "rgba(245,158,11,0.08)",  text: "#d97706", border: "rgba(245,158,11,0.2)"  },
 };
-const statusStyles = {
-  submitted:            "bg-slate-500/10 text-slate-400",
-  under_review:         "bg-yellow-500/10 text-yellow-400",
-  assigned:             "bg-purple-500/10 text-purple-400",
-  contractor_notified:  "bg-[rgba(201,168,92,0.1)] text-[#C9A85C]",
-  accepted:             "bg-cyan-500/10 text-cyan-400",
-  scheduled:            "bg-indigo-500/10 text-indigo-400",
-  in_progress:          "bg-amber-500/10 text-amber-400",
-  waiting_on_parts:     "bg-orange-500/10 text-orange-400",
-  waiting_on_approval:  "bg-pink-500/10 text-pink-400",
-  completed:            "bg-emerald-500/10 text-emerald-400",
-  closed:               "bg-slate-500/10 text-slate-500",
-  rejected:             "bg-red-500/10 text-red-400",
-  cancelled:            "bg-slate-500/10 text-slate-400",
-};
-const borderPriority = {
-  emergency: "border-l-red-500",
-  high:      "border-l-amber-500",
-  normal:    "border-l-[#C9A85C]",
-};
-const ALL_STATUSES = [
-  "submitted","under_review","assigned","contractor_notified","accepted",
-  "scheduled","in_progress","waiting_on_parts","waiting_on_approval",
-  "completed","closed","rejected","cancelled",
-];
 
-// ── Helpers ───────────────────────────────────────────────────────
-const fmt   = s => s?.replace(/_/g, " ") || "—";
-const cap   = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : "—";
-const fmtCap = s => fmt(s).replace(/\b\w/g, c => c.toUpperCase());
-
-function Select({ value, onChange, options }) {
+function LeaseBadge({ status }) {
+  const s = leaseStyleMap[status] || leaseStyleMap.active;
   return (
-    <select value={value} onChange={e => onChange(e.target.value)}
-      className="rounded-lg px-3 py-2 text-xs text-slate-400 outline-none cursor-pointer"
-      style={{
-        background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
-        fontFamily: "'Outfit',sans-serif",
-        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
-        backgroundRepeat: "no-repeat", backgroundPosition: "right 10px center", paddingRight: 28,
-      }}>
-      {options.map(o => <option key={o.value} value={o.value} style={{ background: BG_MAIN }}>{o.label}</option>)}
-    </select>
+    <span style={{
+      fontSize: 10, fontWeight: 600, padding: "2px 9px", borderRadius: 99,
+      background: s.bg, color: s.text, border: `1px solid ${s.border}`,
+      textTransform: "capitalize",
+    }}>
+      {status || "active"}
+    </span>
   );
 }
 
-// ── Ticket Drawer ─────────────────────────────────────────────────
-function TicketDrawer({ ticket, onClose, onStatusUpdated }) {
-  const [status,  setStatus]  = useState(ticket.status || "submitted");
-  const [note,    setNote]    = useState("");
-  const [notes,   setNotes]   = useState([]);
-  const [saving,  setSaving]  = useState(false);
-  const [addingNote, setAddingNote] = useState(false);
+// ── Shared input/focus helpers ────────────────────────────────────
+// These follow the exact same pattern as the Register page: a light
+// grey resting state that brightens to white on focus with a blue ring.
+const inputStyle = {
+  width: "100%",
+  background: "#f8f9fb",
+  border: "1.5px solid #e2e8f0",
+  borderRadius: 10,
+  padding: "9px 12px",
+  fontSize: 13,
+  color: TEXT_MAIN,
+  outline: "none",
+  fontFamily: "Outfit, sans-serif",
+  boxSizing: "border-box",
+  transition: "border-color .2s, box-shadow .2s, background .2s",
+};
+const labelStyle = {
+  display: "block", fontSize: 10, color: TEXT_MID,
+  textTransform: "uppercase", letterSpacing: "0.1em",
+  marginBottom: 5, fontWeight: 600,
+};
+const onFocus = e => {
+  e.target.style.borderColor = BLUE;
+  e.target.style.boxShadow   = "0 0 0 3px rgba(74,144,217,0.12)";
+  e.target.style.background  = "#fff";
+};
+const onBlur = e => {
+  e.target.style.borderColor = BORDER;
+  e.target.style.boxShadow   = "none";
+  e.target.style.background  = "#f8f9fb";
+};
 
-  // Populated fields
-  const tenant     = ticket.tenant_id     || {};
-  const tenantUser = tenant.user_id       || {};
-  const property   = ticket.property_id   || {};
-  const unit       = ticket.unit_id       || {};
-  const contractor = ticket.assigned_contractor_id || {};
+// ── TenantModal ───────────────────────────────────────────────────
+// The modal has two modes: a read view (showing tenant details in
+// tidy rows) and an edit view (showing form inputs). This structure
+// is preserved; only the visual tokens change.
+function TenantModal({ tenant, onClose, onUpdated, onDeleted }) {
+  const [editing,  setEditing]  = useState(false);
+  const [saving,   setSaving]   = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirm,  setConfirm]  = useState(false);
 
-  // Load existing notes on open
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const res   = await fetch(`${BASE_URL}/ticket-notes/ticket/${ticket._id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (res.ok) setNotes(await res.json());
-      } catch {}
-    };
-    load();
-  }, [ticket._id]);
+  const user     = tenant.user_id     || {};
+  const property = tenant.property_id || {};
+  const unit     = tenant.unit_id     || {};
 
-  const handleStatusUpdate = async () => {
+  const [form, setForm] = useState({
+    name:         user.name         || "",
+    email:        user.email        || "",
+    phone:        user.phone        || "",
+    lease_status: tenant.lease_status || "active",
+  });
+
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  const name     = user.name || "Unknown";
+  const initials = name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
+
+  const handleSave = async () => {
     try {
       setSaving(true);
       const token = localStorage.getItem("token");
-      const res   = await fetch(`${BASE_URL}/tickets/${ticket._id}/status`, {
-        method:  "PUT",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body:    JSON.stringify({ status }),
-      });
-      if (!res.ok) throw new Error("Status update failed");
-      const updated = await res.json();
-      onStatusUpdated(updated);
+
+      const [userRes, tenantRes] = await Promise.all([
+        fetch(`${BASE_URL}/users/${user._id}`, {
+          method:  "PUT",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body:    JSON.stringify({ name: form.name, email: form.email, phone: form.phone }),
+        }),
+        fetch(`${BASE_URL}/tenants/${tenant._id}`, {
+          method:  "PUT",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body:    JSON.stringify({ lease_status: form.lease_status }),
+        }),
+      ]);
+
+      if (!userRes.ok)   throw new Error("Failed to update user info");
+      if (!tenantRes.ok) throw new Error("Failed to update lease status");
+
+      const updatedUser   = await userRes.json();
+      const updatedTenant = await tenantRes.json();
+
+      onUpdated({ ...updatedTenant, user_id: updatedUser, property_id: tenant.property_id, unit_id: tenant.unit_id });
+      setEditing(false);
     } catch (err) {
       alert(err.message);
     } finally {
@@ -127,166 +144,246 @@ function TicketDrawer({ ticket, onClose, onStatusUpdated }) {
     }
   };
 
-  const handleAddNote = async () => {
-    if (!note.trim()) return;
+  const handleDelete = async () => {
     try {
-      setAddingNote(true);
-      const token  = localStorage.getItem("token");
-      const stored = JSON.parse(localStorage.getItem("user") || "{}");
-      const res    = await fetch(`${BASE_URL}/ticket-notes`, {
-        method:  "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body:    JSON.stringify({
-          ticket_id:  ticket._id,
-          user_id:    stored._id,
-          note:       note.trim(),
-          visibility: "internal",
-        }),
+      setDeleting(true);
+      const token = localStorage.getItem("token");
+      const res   = await fetch(`${BASE_URL}/tenants/${tenant._id}`, {
+        method: "DELETE", headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) throw new Error("Failed to add note");
-      const saved = await res.json();
-      setNotes(prev => [saved, ...prev]);
-      setNote("");
+      if (!res.ok) throw new Error("Delete failed");
+      onDeleted(tenant._id);
+      onClose();
     } catch (err) {
       alert(err.message);
     } finally {
-      setAddingNote(false);
+      setDeleting(false);
     }
   };
 
-  const selectStyle = {
-    background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
-    fontFamily: "'Outfit',sans-serif",
-    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
-    backgroundRepeat: "no-repeat", backgroundPosition: "right 12px center", paddingRight: 32,
-  };
-
   return (
-    <div className="flex-shrink-0 flex flex-col min-h-screen"
-      style={{ width: 380, background: BG_MODAL, borderLeft: `1px solid ${BORDER}` }}>
+    // Backdrop — semi-transparent navy blur, matching the AdminUnits modal
+    <div style={{
+      position: "fixed", inset: 0, zIndex: 50,
+      display: "flex", alignItems: "center", justifyContent: "center", padding: 16,
+      background: "rgba(26,34,54,0.5)", backdropFilter: "blur(4px)",
+    }}
+      onClick={e => e.target === e.currentTarget && onClose()}>
 
-      {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4"
-        style={{ borderBottom: `1px solid ${BORDER}` }}>
-        <div>
-          <span className="text-sm font-bold" style={{ color: GOLD }}>{ticket.ticket_number || "—"}</span>
-          <div className="text-[10px] text-slate-600 mt-0.5">Ticket Detail</div>
+      <div style={{
+        width: "100%", maxWidth: 440, maxHeight: "90vh",
+        borderRadius: 20, overflow: "hidden", display: "flex", flexDirection: "column",
+        background: BG_MODAL,
+        border: `1.5px solid ${BORDER}`,
+        boxShadow: "0 24px 64px rgba(26,58,107,0.15)",
+        animation: "modalIn .25s cubic-bezier(.2,.8,.4,1) forwards",
+      }}>
+
+        {/* Modal header */}
+        <div style={{
+          display: "flex", alignItems: "center", justifyContent: "space-between",
+          padding: "16px 20px", borderBottom: `1.5px solid ${BORDER}`,
+        }}>
+          <span style={{ fontSize: 14, fontWeight: 700, color: TEXT_MAIN }}>
+            {editing ? "Edit Tenant" : "Tenant Details"}
+          </span>
+          <button onClick={onClose} style={{
+            width: 28, height: 28, borderRadius: 8,
+            display: "flex", alignItems: "center", justifyContent: "center",
+            background: "#f8f9fb", border: `1.5px solid ${BORDER}`,
+            color: TEXT_DIM, cursor: "pointer", transition: "all .15s",
+          }}
+            onMouseEnter={e => { e.currentTarget.style.color = TEXT_MAIN; e.currentTarget.style.borderColor = "#cbd5e1"; }}
+            onMouseLeave={e => { e.currentTarget.style.color = TEXT_DIM;  e.currentTarget.style.borderColor = BORDER; }}>
+            <XIcon />
+          </button>
         </div>
-        <button onClick={onClose}
-          className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-300 transition-colors"
-          style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}>
-          <XIcon />
-        </button>
-      </div>
 
-      <div className="flex-1 overflow-y-auto p-5 space-y-5">
-        {/* Priority + Status badges */}
-        <div>
-          <div className="flex items-center gap-2 flex-wrap mb-2">
-            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${priorityStyles[ticket.priority] || "bg-slate-500/10 text-slate-400 border-slate-500/20"}`}>
-              {fmtCap(ticket.priority)}
-            </span>
-            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${statusStyles[ticket.status] || "bg-slate-500/10 text-slate-400"}`}>
-              {fmtCap(ticket.status)}
-            </span>
-          </div>
-          <div className="text-base font-semibold text-slate-100 mb-1">{ticket.description || "—"}</div>
-          <div className="text-[11px] text-slate-500">{fmtCap(ticket.issue_type)} · {ticket.ticket_number}</div>
-        </div>
+        <div style={{ overflowY: "auto", flex: 1 }}>
 
-        {/* Tenant */}
-        <div className="rounded-xl p-3 space-y-2" style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-          <div className="text-[10px] text-slate-600 uppercase tracking-wider">Tenant</div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold"
-              style={{ background: "rgba(201,168,92,0.15)", color: GOLD }}>
-              {tenantUser.name?.split(" ").map(n => n[0]).join("") || "T"}
+          {/* Avatar / identity band — navy gradient matching the profile pages */}
+          <div style={{
+            display: "flex", alignItems: "center", gap: 16,
+            padding: "20px 20px 18px",
+            background: "linear-gradient(135deg, #1a3a6b, #2d5a9e)",
+            borderBottom: `1.5px solid ${BORDER}`,
+          }}>
+            <div style={{
+              width: 52, height: 52, borderRadius: "50%", flexShrink: 0,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontSize: 16, fontWeight: 700, color: "#fff",
+              background: "rgba(255,255,255,0.2)", border: "2px solid rgba(255,255,255,0.3)",
+            }}>
+              {initials}
             </div>
             <div>
-              <div className="text-sm font-medium text-slate-300">{tenantUser.name || "—"}</div>
-              <div className="text-[11px] text-slate-500">
-                Unit {unit.unit_number || "—"} · {property.property_name || "—"}
+              <div style={{ fontSize: 15, fontWeight: 600, color: "#fff" }}>{name}</div>
+              <div style={{ fontSize: 11, color: "rgba(255,255,255,0.6)", marginTop: 3 }}>{user.email || "—"}</div>
+              <div style={{ marginTop: 8 }}>
+                <LeaseBadge status={tenant.lease_status} />
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Contractor */}
-        {contractor._id && (
-          <div className="rounded-xl p-3 space-y-2" style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-            <div className="text-[10px] text-slate-600 uppercase tracking-wider">Assigned Contractor</div>
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
-                style={{ background: "linear-gradient(135deg, #C9A85C, #8a7740)" }}>
-                {contractor.company_name?.split(" ").map(w => w[0]).join("").slice(0, 2) || "C"}
-              </div>
-              <div>
-                <div className="text-sm font-medium text-slate-300">{contractor.company_name || "—"}</div>
-                <div className="text-[11px] text-slate-500 capitalize">{fmt(contractor.trade_type)}</div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Update Status */}
-        <div>
-          <div className="text-[10px] text-slate-600 uppercase tracking-wider mb-2">Update Status</div>
-          <select value={status} onChange={e => setStatus(e.target.value)}
-            className="w-full px-3 py-2.5 text-sm text-slate-400 outline-none rounded-lg cursor-pointer mb-2"
-            style={selectStyle}>
-            {ALL_STATUSES.map(s => (
-              <option key={s} value={s} style={{ background: BG_MAIN }}>{fmtCap(s)}</option>
-            ))}
-          </select>
-          <button onClick={handleStatusUpdate} disabled={saving}
-            className="w-full py-2 rounded-lg text-xs font-semibold transition-colors"
-            style={{ background: "rgba(201,168,92,0.1)", border: "1px solid rgba(201,168,92,0.25)", color: GOLD, opacity: saving ? 0.7 : 1 }}
-            onMouseEnter={e => e.currentTarget.style.background = "rgba(201,168,92,0.18)"}
-            onMouseLeave={e => e.currentTarget.style.background = "rgba(201,168,92,0.1)"}>
-            {saving ? "Updating…" : "Apply Status Update"}
-          </button>
-        </div>
-
-        {/* Internal Notes */}
-        <div>
-          <div className="text-[10px] text-slate-600 uppercase tracking-wider mb-2">Internal Notes</div>
-          {notes.length > 0 && (
-            <div className="space-y-2 mb-2">
-              {notes.map((n, i) => (
-                <div key={n._id || i} className="rounded-lg px-3 py-2"
-                  style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-                  <div className="text-xs text-slate-400 leading-relaxed">{n.note}</div>
-                  <div className="text-[10px] text-slate-700 mt-1">
-                    {n.user_id?.name || "Admin"} · {new Date(n.createdAt).toLocaleString()}
+          <div style={{ padding: "20px" }}>
+            {!editing ? (
+              // ── READ VIEW ─────────────────────────────────────────
+              // Each row shows an icon, label and value. The icon sits
+              // inside a small light square that provides visual rhythm.
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                {[
+                  { icon: <PhoneIcon />,    label: "Phone",    val: user.phone || "—"                              },
+                  { icon: <BuildingIcon />, label: "Property", val: property.property_name || "—"                  },
+                  { icon: <KeyIcon />,      label: "Unit",     val: unit.unit_number ? `Unit ${unit.unit_number}` : "—" },
+                ].map((row, i) => (
+                  <div key={i} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    <div style={{
+                      width: 32, height: 32, borderRadius: 9, flexShrink: 0,
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      background: "#f8f9fb", border: `1.5px solid ${BORDER}`, color: TEXT_DIM,
+                    }}>
+                      {row.icon}
+                    </div>
+                    <div>
+                      <div style={labelStyle}>{row.label}</div>
+                      <div style={{ fontSize: 13, color: TEXT_MAIN, fontWeight: 500 }}>{row.val}</div>
+                    </div>
                   </div>
+                ))}
+
+                {/* Address strip — only shown when an address is available */}
+                {property.address && (
+                  <div style={{
+                    borderRadius: 10, padding: "10px 12px", fontSize: 12, color: TEXT_MID,
+                    background: "#f8f9fb", border: `1.5px solid ${BORDER}`, marginTop: 4,
+                  }}>
+                    {property.address}
+                    {property.city  ? `, ${property.city}`  : ""}
+                    {property.state ? `, ${property.state}` : ""}
+                  </div>
+                )}
+              </div>
+            ) : (
+              // ── EDIT VIEW ─────────────────────────────────────────
+              // The edit form uses the same light input pattern as
+              // the Register page, with blue focus rings.
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                <div style={{ fontSize: 10, color: TEXT_DIM, textTransform: "uppercase", letterSpacing: "0.12em", fontWeight: 600, paddingBottom: 4 }}>
+                  Account Info
                 </div>
-              ))}
-            </div>
-          )}
-          <textarea value={note} onChange={e => setNote(e.target.value)} rows={3}
-            placeholder="Add an internal note..."
-            className="w-full px-3 py-2 text-xs text-slate-400 placeholder-slate-700 outline-none resize-none rounded-lg mb-2 transition-all"
-            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", fontFamily: "'Outfit',sans-serif" }}
-            onFocus={e => e.target.style.borderColor = "rgba(201,168,92,0.4)"}
-            onBlur={e  => e.target.style.borderColor = "rgba(255,255,255,0.08)"}
-          />
-          <button onClick={handleAddNote} disabled={addingNote}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-slate-300 transition-colors"
-            style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.09)" }}>
-            <NoteIcon /> {addingNote ? "Adding…" : "Add Note"}
-          </button>
+                {[
+                  { key: "name",  label: "Full Name", type: "text"  },
+                  { key: "email", label: "Email",     type: "email" },
+                  { key: "phone", label: "Phone",     type: "tel"   },
+                ].map(f => (
+                  <div key={f.key}>
+                    <label style={labelStyle}>{f.label}</label>
+                    <input
+                      type={f.type} value={form[f.key]}
+                      onChange={e => set(f.key, e.target.value)}
+                      style={inputStyle} onFocus={onFocus} onBlur={onBlur}
+                    />
+                  </div>
+                ))}
+
+                <div style={{ fontSize: 10, color: TEXT_DIM, textTransform: "uppercase", letterSpacing: "0.12em", fontWeight: 600, paddingTop: 8, paddingBottom: 4 }}>
+                  Lease
+                </div>
+                <div>
+                  <label style={labelStyle}>Lease Status</label>
+                  <select
+                    value={form.lease_status}
+                    onChange={e => set("lease_status", e.target.value)}
+                    style={{
+                      ...inputStyle, cursor: "pointer", appearance: "none",
+                      backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
+                      backgroundRepeat: "no-repeat", backgroundPosition: "right 12px center", paddingRight: 32,
+                    }}
+                    onFocus={onFocus} onBlur={onBlur}>
+                    {["active","inactive","pending"].map(s => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Contextual note — important UX guidance for the admin */}
+                <div style={{
+                  borderRadius: 10, padding: "10px 12px", fontSize: 12, color: TEXT_MID,
+                  background: "#f8f9fb", border: `1.5px solid ${BORDER}`, marginTop: 4, lineHeight: 1.5,
+                }}>
+                  Property and unit assignment cannot be changed here. Password updates are not available to admins.
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex gap-2 pt-2" style={{ borderTop: `1px solid ${BORDER}` }}>
-          <button onClick={() => { setStatus("closed"); handleStatusUpdate(); }}
-            className="flex-1 py-2 rounded-lg text-xs font-semibold transition-colors bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20">
-            Close Ticket
-          </button>
-          <button onClick={() => { setStatus("cancelled"); handleStatusUpdate(); }}
-            className="flex-1 py-2 rounded-lg text-xs font-semibold transition-colors bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20">
-            Cancel Ticket
-          </button>
+        {/* Modal footer buttons */}
+        <div style={{ padding: "14px 20px", display: "flex", gap: 10, borderTop: `1.5px solid ${BORDER}` }}>
+          {!editing ? (
+            <>
+              {/* Edit button — blue tint, matching the suite's "secondary action" pattern */}
+              <button onClick={() => setEditing(true)} style={{
+                flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                padding: "10px 0", borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: "pointer",
+                background: "rgba(74,144,217,0.08)", border: "1.5px solid rgba(74,144,217,0.25)", color: NAVY,
+                transition: "all .15s",
+              }}
+                onMouseEnter={e => e.currentTarget.style.background = "rgba(74,144,217,0.14)"}
+                onMouseLeave={e => e.currentTarget.style.background = "rgba(74,144,217,0.08)"}>
+                <EditIcon /> Edit
+              </button>
+
+              {/* Delete / confirm delete */}
+              {!confirm ? (
+                <button onClick={() => setConfirm(true)} style={{
+                  flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                  padding: "10px 0", borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: "pointer",
+                  background: "rgba(220,38,38,0.06)", border: "1px solid rgba(220,38,38,0.18)", color: "#dc2626",
+                  transition: "all .15s",
+                }}
+                  onMouseEnter={e => e.currentTarget.style.background = "rgba(220,38,38,0.12)"}
+                  onMouseLeave={e => e.currentTarget.style.background = "rgba(220,38,38,0.06)"}>
+                  <TrashIcon /> Delete
+                </button>
+              ) : (
+                // Confirmation state — the button darkens to signal destructiveness
+                <button onClick={handleDelete} disabled={deleting} style={{
+                  flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                  padding: "10px 0", borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: "pointer",
+                  background: "rgba(220,38,38,0.14)", border: "1px solid rgba(220,38,38,0.35)", color: "#dc2626",
+                  opacity: deleting ? 0.7 : 1,
+                }}>
+                  {deleting ? "Deleting…" : "Confirm Delete?"}
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              {/* Cancel — light grey, same as other Cancel buttons in the suite */}
+              <button onClick={() => {
+                setEditing(false);
+                setForm({ name: user.name || "", email: user.email || "", phone: user.phone || "", lease_status: tenant.lease_status || "active" });
+              }} style={{
+                flex: 1, padding: "10px 0", borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: "pointer",
+                background: "#f8f9fb", border: `1.5px solid ${BORDER}`, color: TEXT_MID, transition: "all .15s",
+              }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = "#cbd5e1"; e.currentTarget.style.color = TEXT_MAIN; }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = BORDER;    e.currentTarget.style.color = TEXT_MID; }}>
+                Cancel
+              </button>
+              {/* Save — navy gradient CTA, matching every other primary button in the suite */}
+              <button onClick={handleSave} disabled={saving} style={{
+                flex: 1, padding: "10px 0", borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: saving ? "not-allowed" : "pointer",
+                background: saving ? "#e2e8f0" : "linear-gradient(135deg,#1a3a6b,#2d5a9e)",
+                color: saving ? TEXT_DIM : "#fff", border: "none",
+                boxShadow: saving ? "none" : "0 4px 14px rgba(26,58,107,0.2)",
+                opacity: saving ? 0.7 : 1, transition: "background .2s",
+              }}>
+                {saving ? "Saving…" : "Save Changes"}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -294,28 +391,20 @@ function TicketDrawer({ ticket, onClose, onStatusUpdated }) {
 }
 
 // ── Main Page ─────────────────────────────────────────────────────
-export default function AdminTickets() {
-  const [tickets,  setTickets]  = useState([]);
+export default function AdminTenants() {
+  const [tenants,  setTenants]  = useState([]);
   const [loading,  setLoading]  = useState(true);
   const [error,    setError]    = useState("");
   const [selected, setSelected] = useState(null);
-
-  // Filter state
-  const [search,            setSearch]            = useState("");
-  const [filterStatus,      setFilterStatus]      = useState("all");
-  const [filterPriority,    setFilterPriority]    = useState("all");
 
   useEffect(() => {
     const load = async () => {
       try {
         setLoading(true);
         const token = localStorage.getItem("token");
-        const res   = await fetch(`${BASE_URL}/tickets`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) throw new Error("Failed to load tickets");
-     
-        setTickets(await res.json());
+        const res   = await fetch(`${BASE_URL}/tenants`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) throw new Error("Failed to load tenants");
+        setTenants(await res.json());
       } catch (err) {
         setError(err.message);
       } finally {
@@ -325,176 +414,142 @@ export default function AdminTickets() {
     load();
   }, []);
 
-  const handleStatusUpdated = (updated) => {
-    setTickets(prev => prev.map(t => t._id === updated._id ? updated : t));
-    if (selected?._id === updated._id) setSelected(updated);
-  };
-
-  // Build filter options dynamically from real data
-  const statusOptions = [
-    { value: "all", label: "All Statuses" },
-    ...ALL_STATUSES.map(s => ({ value: s, label: fmtCap(s) })),
-  ];
-  const priorityOptions = [
-    { value: "all",       label: "All Priorities" },
-    { value: "emergency", label: "Emergency" },
-    { value: "high",      label: "High" },
-    { value: "normal",    label: "Normal" },
-  ];
-
-  const filtered = tickets.filter(t => {
-    const tenantName = t.tenant_id?.user_id?.name || "";
-    const propName   = t.property_id?.property_name || "";
-    const unitNum    = t.unit_id?.unit_number || "";
-    const q = search.toLowerCase();
-    const matchSearch = !q
-      || tenantName.toLowerCase().includes(q)
-      || (t.ticket_number || "").toLowerCase().includes(q)
-      || (t.description   || "").toLowerCase().includes(q)
-      || unitNum.includes(q)
-      || propName.toLowerCase().includes(q);
-    return matchSearch
-      && (filterStatus   === "all" || t.status   === filterStatus)
-      && (filterPriority === "all" || t.priority === filterPriority);
-  });
-
-  const openCount = tickets.filter(t => !["completed","closed","rejected","cancelled"].includes(t.status)).length;
+  const handleUpdated = (updated) =>
+    setTenants(prev => prev.map(t => t._id === updated._id ? updated : t));
+  const handleDeleted = (id) =>
+    setTenants(prev => prev.filter(t => t._id !== id));
 
   return (
-    <AdminLayout openCount={openCount}>
-      <main className="flex-1 p-6 overflow-y-auto">
+    <AdminLayout>
+      <style>{`
+        @keyframes modalIn { from{opacity:0;transform:scale(.96)} to{opacity:1;transform:scale(1)} }
+        @keyframes shimmer { 0%{opacity:.4} 50%{opacity:.7} 100%{opacity:.4} }
+        select option { background: #fff; color: #1a2236; }
+      `}</style>
+
+      <main style={{ flex: 1, padding: "24px 28px", overflowY: "auto" }}>
 
         {/* Page header */}
-        <div className="flex items-start justify-between mb-5">
-          <div>
-            <h1 className="text-xl font-bold text-slate-100">All Tickets</h1>
-            <p className="text-[13px] text-slate-500 mt-0.5">
-              {loading ? "Loading…" : `${filtered.length} result${filtered.length !== 1 ? "s" : ""}`}
-            </p>
-          </div>
-       
-        </div>
-
-        {/* Filters */}
-        <div className="flex items-center gap-2 mb-4 flex-wrap">
-          <div className="relative flex-1 min-w-[180px]">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600"><SearchIcon /></span>
-            <input value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Search tickets, tenants, units..."
-              className="w-full rounded-lg pl-9 pr-3 py-2 text-xs text-slate-400 placeholder-slate-700 outline-none transition-all"
-              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", fontFamily: "'Outfit',sans-serif" }}
-              onFocus={e => e.target.style.borderColor = "rgba(201,168,92,0.4)"}
-              onBlur={e  => e.target.style.borderColor = "rgba(255,255,255,0.08)"}
-            />
-          </div>
-          <Select value={filterPriority} onChange={setFilterPriority} options={priorityOptions} />
-          <Select value={filterStatus}   onChange={setFilterStatus}   options={statusOptions}   />
-        </div>
-
-        {/* Error */}
-        {error && (
-          <div className="rounded-xl p-4 mb-4 text-sm text-red-400"
-            style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)" }}>
-            {error}
-          </div>
-        )}
+        <h1 style={{ fontSize: 20, fontWeight: 700, color: TEXT_MAIN, margin: "0 0 4px" }}>Tenants</h1>
+        <p style={{ fontSize: 13, color: TEXT_DIM, margin: "0 0 24px" }}>All registered tenants and their units</p>
 
         {/* Loading skeleton */}
         {loading && (
-          <div className="rounded-xl overflow-hidden animate-pulse" style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="flex items-center gap-4 px-4 py-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.03)" }}>
-                <div className="h-3 rounded w-20" style={{ background: "rgba(201,168,92,0.1)" }} />
-                <div className="h-3 rounded w-28" style={{ background: "rgba(255,255,255,0.05)" }} />
-                <div className="h-3 rounded flex-1" style={{ background: "rgba(255,255,255,0.04)" }} />
-                <div className="h-3 rounded w-16" style={{ background: "rgba(255,255,255,0.04)" }} />
-                <div className="h-3 rounded w-20" style={{ background: "rgba(255,255,255,0.04)" }} />
+          <div style={{ borderRadius: 16, overflow: "hidden", background: BG_CARD, border: `1.5px solid ${BORDER}`, boxShadow: "0 2px 8px rgba(26,58,107,0.05)" }}>
+            {[...Array(5)].map((_, i) => (
+              <div key={i} style={{
+                display: "flex", alignItems: "center", gap: 16, padding: "12px 16px",
+                borderBottom: `1px solid ${BORDER}`,
+                animation: "shimmer 1.4s ease-in-out infinite",
+                animationDelay: `${i * 0.1}s`,
+              }}>
+                <div style={{ width: 28, height: 28, borderRadius: "50%", background: "#f1f5f9", flexShrink: 0 }} />
+                <div style={{ flex: 1, height: 10, borderRadius: 6, background: "#f1f5f9", maxWidth: "30%" }} />
+                <div style={{ width: "15%", height: 10, borderRadius: 6, background: "#f1f5f9" }} />
+                <div style={{ width: "10%", height: 10, borderRadius: 6, background: "#f1f5f9" }} />
               </div>
             ))}
           </div>
         )}
 
-        {/* Table */}
-        {!loading && (
-          <div className="rounded-xl overflow-hidden" style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-            <table className="w-full">
+        {/* Error banner */}
+        {!loading && error && (
+          <div style={{ borderRadius: 12, padding: "12px 16px", fontSize: 13, color: "#dc2626", background: "rgba(220,38,38,0.06)", border: "1px solid rgba(220,38,38,0.18)" }}>
+            {error}
+          </div>
+        )}
+
+        {/* Tenants table */}
+        {!loading && !error && (
+          <div style={{
+            borderRadius: 16, overflow: "hidden",
+            background: BG_CARD, border: `1.5px solid ${BORDER}`,
+            boxShadow: "0 2px 12px rgba(26,58,107,0.06)",
+          }}>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
-                <tr style={{ borderBottom: `1px solid ${BORDER}` }}>
-                  {["Ticket","Tenant","Property / Unit","Issue","Priority","Status","Contractor",""].map((h, i) => (
-                    <th key={i} className="text-left px-4 py-3 text-[10px] text-slate-600 uppercase tracking-wider font-semibold whitespace-nowrap">{h}</th>
+                <tr style={{ borderBottom: `1.5px solid ${BORDER}`, background: "#fafbfc" }}>
+                  {["Tenant","Email","Property","Unit","Lease Status",""].map((h, i) => (
+                    <th key={i} style={{
+                      textAlign: "left", padding: "10px 16px",
+                      fontSize: 10, color: TEXT_DIM,
+                      textTransform: "uppercase", letterSpacing: "0.08em",
+                      fontWeight: 600, whiteSpace: "nowrap",
+                    }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {filtered.map(t => {
-                  const tenantUser = t.tenant_id?.user_id  || {};
-                  const property   = t.property_id         || {};
-                  const unit       = t.unit_id             || {};
-                  const contractor = t.assigned_contractor_id || {};
-                  const isSelected = selected?._id === t._id;
+                {tenants.map((t, rowIdx) => {
+                  const user     = t.user_id     || {};
+                  const property = t.property_id || {};
+                  const unit     = t.unit_id     || {};
+                  const name     = user.name || "Unknown";
+                  const initials = name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
 
                   return (
-                    <tr key={t._id} onClick={() => setSelected(t)}
-                      className={`cursor-pointer transition-colors border-l-2 ${borderPriority[t.priority] || "border-l-slate-700"}`}
+                    <tr key={t._id || rowIdx}
+                      onClick={() => setSelected(t)}
                       style={{
-                        borderBottom: "1px solid rgba(255,255,255,0.035)",
-                        background: isSelected ? "rgba(201,168,92,0.04)" : "transparent",
+                        cursor: "pointer",
+                        borderBottom: `1px solid ${BORDER}`,
+                        background: rowIdx % 2 === 0 ? "#fff" : "#fafbfc",
+                        transition: "background .15s",
                       }}
-                      onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = "rgba(255,255,255,0.02)"; }}
-                      onMouseLeave={e => { if (!isSelected) e.currentTarget.style.background = "transparent"; }}>
+                      onMouseEnter={e => e.currentTarget.style.background = "rgba(74,144,217,0.04)"}
+                      onMouseLeave={e => e.currentTarget.style.background = rowIdx % 2 === 0 ? "#fff" : "#fafbfc"}>
 
-                      <td className="px-4 py-3 text-xs font-bold whitespace-nowrap" style={{ color: GOLD }}>
-                        {t.ticket_number || "—"}
+                      {/* Tenant name + avatar */}
+                      <td style={{ padding: "12px 16px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                          <div style={{
+                            width: 28, height: 28, borderRadius: "50%", flexShrink: 0,
+                            display: "flex", alignItems: "center", justifyContent: "center",
+                            fontSize: 10, fontWeight: 700,
+                            background: "rgba(74,144,217,0.12)", color: BLUE,
+                          }}>
+                            {initials}
+                          </div>
+                          <span style={{ fontSize: 13, fontWeight: 500, color: TEXT_MAIN }}>{name}</span>
+                        </div>
                       </td>
-                      <td className="px-4 py-3 text-xs font-medium text-slate-300 whitespace-nowrap">
-                        {tenantUser.name || "—"}
+
+                      <td style={{ padding: "12px 16px", fontSize: 12, color: TEXT_MID }}>{user.email || "—"}</td>
+                      <td style={{ padding: "12px 16px", fontSize: 12, color: TEXT_MID }}>{property.property_name || "—"}</td>
+                      <td style={{ padding: "12px 16px", fontSize: 12, color: TEXT_MID }}>{unit.unit_number ? `Unit ${unit.unit_number}` : "—"}</td>
+
+                      <td style={{ padding: "12px 16px" }}>
+                        <LeaseBadge status={t.lease_status} />
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="text-xs text-slate-400">{property.property_name || "—"}</div>
-                        <div className="text-[10px] text-slate-600">Unit {unit.unit_number || "—"}</div>
-                      </td>
-                      <td className="px-4 py-3 text-xs text-slate-400 max-w-[140px]">
-                        <div className="truncate">{t.description || "—"}</div>
-                        <div className="text-[10px] text-slate-600 capitalize">{fmt(t.issue_type)}</div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${priorityStyles[t.priority] || "bg-slate-500/10 text-slate-400 border-slate-500/20"}`}>
-                          {fmtCap(t.priority)}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${statusStyles[t.status] || "bg-slate-500/10 text-slate-400"}`}>
-                          {fmtCap(t.status)}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">
-                        {contractor.company_name || <span className="text-slate-700">Unassigned</span>}
-                      </td>
-                      <td className="px-4 py-3 text-slate-600 hover:text-slate-400 transition-colors">
-                        <EditIcon />
+
+                      {/* Chevron — signals the row is clickable */}
+                      <td style={{ padding: "12px 16px", color: TEXT_DIM }}>
+                        <ChevronRight />
                       </td>
                     </tr>
                   );
                 })}
+
+                {tenants.length === 0 && (
+                  <tr>
+                    <td colSpan={6} style={{ padding: "48px 16px", textAlign: "center", fontSize: 13, color: TEXT_DIM }}>
+                      No tenants found
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
-
-            {!loading && filtered.length === 0 && (
-              <div className="text-center py-12 text-slate-600">
-                <div className="text-3xl mb-3">🔍</div>
-                <p className="text-sm">No tickets match your filters</p>
-              </div>
-            )}
           </div>
         )}
       </main>
 
-      {/* Drawer */}
+      {/* Modal — rendered outside the table so it overlays the full page */}
       {selected && (
-        <TicketDrawer
-          ticket={selected}
+        <TenantModal
+          tenant={selected}
           onClose={() => setSelected(null)}
-          onStatusUpdated={handleStatusUpdated}
+          onUpdated={(updated) => { handleUpdated(updated); setSelected(updated); }}
+          onDeleted={handleDeleted}
         />
       )}
     </AdminLayout>

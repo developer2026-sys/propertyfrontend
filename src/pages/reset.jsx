@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { BASE_URL } from "../baseurl";
 
-const GOLD = "#C9A85C";
+const BLUE = "#4a90d9";
 
 export default function ResetPasswordPage() {
-  const [step, setStep]               = useState(1); // 1 = email lookup, 2 = set new password
+  const [step, setStep]               = useState(1);
   const [email, setEmail]             = useState("");
-  const [userId, setUserId]           = useState(null);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNew, setShowNew]         = useState(false);
@@ -15,7 +14,6 @@ export default function ResetPasswordPage() {
   const [success, setSuccess]         = useState(false);
   const [errors, setErrors]           = useState({});
 
-  // ── Step 1: look up user by email ──────────────────────────────
   const handleEmailSubmit = async (e) => {
     e.preventDefault();
     const errs = {};
@@ -24,8 +22,7 @@ export default function ResetPasswordPage() {
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setStep(2);
   };
-  
-  // Step 2: send email + new password together
+
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
     const errs = {};
@@ -33,7 +30,6 @@ export default function ResetPasswordPage() {
     else if (newPassword.length < 8) errs.newPassword = "Min 8 characters";
     if (newPassword !== confirmPassword) errs.confirmPassword = "Passwords do not match";
     if (Object.keys(errs).length) { setErrors(errs); return; }
-  
     try {
       setLoading(true);
       const res = await fetch(`${BASE_URL}/users/reset-password`, {
@@ -53,43 +49,33 @@ export default function ResetPasswordPage() {
 
   const clearError = (field) => setErrors(er => ({ ...er, [field]: "" }));
 
-  const inputStyle = (field) => ({
-    background: errors[field] ? "rgba(239,68,68,0.05)" : "rgba(255,255,255,0.06)",
-    border:     errors[field] ? "1px solid rgba(239,68,68,0.5)" : "1px solid rgba(255,255,255,0.1)",
-  });
-
-  const focusStyle = (field) => ({
-    onFocus: (e) => { if (!errors[field]) e.target.style.borderColor = "rgba(201,168,92,0.6)"; },
-    onBlur:  (e) => { if (!errors[field]) e.target.style.borderColor = "rgba(255,255,255,0.1)"; },
-  });
-
   // ── Success screen ─────────────────────────────────────────────
   if (success) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden"
-        style={{ background: "#0a1224", color: "#f1f5f9" }}>
+        style={{ background: "#ffffff", color: "#1a2236" }}>
         <style>{CSS}</style>
         <BgDecor />
         <div className="relative z-10 text-center max-w-sm animate-fade-up">
           <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl mb-6 relative">
-            <div className="absolute inset-0 rounded-2xl pulse-ring" style={{ background: "rgba(201,168,92,0.35)" }} />
+            <div className="absolute inset-0 rounded-2xl pulse-ring" style={{ background: "rgba(26,58,107,0.15)" }} />
             <div className="relative w-20 h-20 rounded-2xl flex items-center justify-center"
-              style={{ background: "linear-gradient(135deg, #C9A85C, #8a7740)", boxShadow: "0 10px 40px rgba(201,168,92,0.45)" }}>
+              style={{ background: "linear-gradient(135deg, #1a3a6b, #2d5a9e)", boxShadow: "0 10px 32px rgba(26,58,107,0.28)" }}>
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5"
                 strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </div>
           </div>
-          <h1 className="font-display text-3xl font-bold text-white mb-1">Total Property Management</h1>
-          <p className="text-sm tracking-[0.3em] uppercase mb-6" style={{ color: GOLD }}>Partner Portal</p>
-          <h2 className="text-xl font-semibold text-white mb-3">Password Updated!</h2>
-          <p className="text-slate-400 text-sm mb-8 leading-relaxed">
+          <h1 className="font-display text-3xl font-bold mb-1" style={{ color: "#1a2236" }}>Total Property Management</h1>
+          <p className="text-xs tracking-[0.25em] uppercase mb-6" style={{ color: BLUE }}>Partner Portal</p>
+          <h2 className="text-xl font-semibold mb-3" style={{ color: "#1a2236" }}>Password Updated!</h2>
+          <p className="text-sm mb-8 leading-relaxed" style={{ color: "#64748b" }}>
             Your password has been reset successfully. You can now sign in with your new password.
           </p>
           <a href="/"
-            className="inline-flex items-center gap-2 px-8 py-3 rounded-xl text-white font-semibold text-sm transition-all"
-            style={{ background: "linear-gradient(135deg, #C9A85C, #b8964a)", boxShadow: "0 0 30px rgba(201,168,92,0.35)" }}>
+            className="inline-flex items-center gap-2 px-8 py-3 rounded-lg text-white font-semibold text-sm transition-all"
+            style={{ background: "linear-gradient(135deg, #1a3a6b, #2d5a9e)", boxShadow: "0 4px 16px rgba(26,58,107,0.22)" }}>
             Go to Sign In
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round">
@@ -103,12 +89,11 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-10 relative overflow-hidden"
-      style={{ background: "#0a1224", color: "#f1f5f9" }}>
+      style={{ background: "#ffffff", color: "#1a2236" }}>
       <style>{CSS}</style>
       <BgDecor />
 
-      <div className="relative z-10 w-full max-w-md">
-        <FloatingShapes />
+      <div className="relative z-10 w-full max-w-sm">
         <Logo />
 
         {/* Progress indicator */}
@@ -117,9 +102,9 @@ export default function ResetPasswordPage() {
             <div key={n} className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all"
                 style={{
-                  background: step >= n ? "linear-gradient(135deg, #C9A85C, #8a7740)" : "rgba(255,255,255,0.06)",
-                  color:      step >= n ? "white" : "#64748b",
-                  border:     step >= n ? "none" : "1px solid rgba(255,255,255,0.1)",
+                  background: step >= n ? "linear-gradient(135deg, #1a3a6b, #2d5a9e)" : "#f1f5f9",
+                  color:      step >= n ? "white" : "#94a3b8",
+                  border:     step >= n ? "none" : "1.5px solid #e2e8f0",
                 }}>
                 {step > n ? (
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"
@@ -128,37 +113,35 @@ export default function ResetPasswordPage() {
               </div>
               {n < 2 && (
                 <div className="w-10 h-px transition-all"
-                  style={{ background: step > n ? "rgba(201,168,92,0.6)" : "rgba(255,255,255,0.1)" }} />
+                  style={{ background: step > n ? "rgba(74,144,217,0.5)" : "#e2e8f0" }} />
               )}
             </div>
           ))}
         </div>
 
-        <div className="rounded-3xl p-7 sm:p-9 animate-fade-up-1"
-          style={{ background: "rgba(19,29,46,0.85)", border: "1px solid rgba(255,255,255,0.08)", backdropFilter: "blur(20px)", boxShadow: "0 25px 60px -15px rgba(0,0,0,0.6)" }}>
+        <div className="rounded-2xl animate-fade-up-1"
+          style={{ background: "#ffffff", border: "1.5px solid #e2e8f0", boxShadow: "0 4px 32px rgba(26,58,107,0.08), 0 1px 4px rgba(0,0,0,0.04)", padding: "32px 28px" }}>
 
           {/* ── Step 1: Email ── */}
           {step === 1 && (
             <>
-              <div className="mb-7">
-                <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
-                  style={{ background: "rgba(201,168,92,0.12)", color: GOLD }}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+              <div className="mb-6">
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
+                  style={{ background: "rgba(74,144,217,0.1)", color: BLUE }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
                     strokeLinecap="round" strokeLinejoin="round">
                     <rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" />
                   </svg>
                 </div>
-                <h2 className="text-xl font-semibold text-white">Reset your password</h2>
-                <p className="text-sm text-slate-400 mt-1">Enter your email address and we'll look up your account.</p>
+                <h2 className="text-lg font-semibold mb-1" style={{ color: "#1a2236" }}>Reset your password</h2>
+                <p className="text-sm" style={{ color: "#64748b" }}>Enter your email address and we'll look up your account.</p>
               </div>
 
-              <form onSubmit={handleEmailSubmit} className="space-y-5">
+              <form onSubmit={handleEmailSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-2 uppercase tracking-wider">
-                    Email Address
-                  </label>
+                  <label className="reg-label">Email Address</label>
                   <div className="relative">
-                    <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"
+                    <svg style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }}
                       width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" />
                     </svg>
@@ -167,23 +150,17 @@ export default function ResetPasswordPage() {
                       value={email}
                       onChange={e => { setEmail(e.target.value); clearError("email"); }}
                       placeholder="you@example.com"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl text-sm text-slate-100 placeholder-slate-500 outline-none transition-all duration-200"
-                      style={inputStyle("email")}
-                      {...focusStyle("email")}
+                      className={`login-input ${errors.email ? "input-error" : ""}`}
                     />
                   </div>
-                  {errors.email && <p className="text-xs text-red-400 mt-1">{errors.email}</p>}
+                  {errors.email && <p className="err-msg">{errors.email}</p>}
                 </div>
 
-                <button type="submit" disabled={loading}
-                  className="w-full py-3 rounded-xl font-semibold text-white flex items-center justify-center gap-2 transition-all duration-200 disabled:opacity-70"
-                  style={{ background: "linear-gradient(135deg, #C9A85C, #b8964a)", boxShadow: "0 0 30px rgba(201,168,92,0.35)" }}
-                  onMouseEnter={e => !loading && (e.currentTarget.style.boxShadow = "0 0 40px rgba(201,168,92,0.55)")}
-                  onMouseLeave={e => (e.currentTarget.style.boxShadow = "0 0 30px rgba(201,168,92,0.35)")}>
+                <button type="submit" disabled={loading} className="login-btn">
                   {loading ? (
                     <>
-                      <svg className="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>
+                      <svg className="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" strokeWidth="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>
                       Looking up account...
                     </>
                   ) : (
@@ -197,9 +174,9 @@ export default function ResetPasswordPage() {
                   )}
                 </button>
 
-                <p className="text-center text-sm text-slate-500">
+                <p className="text-center text-sm" style={{ color: "#64748b" }}>
                   Remembered your password?{" "}
-                  <a href="/" style={{ color: GOLD }} className="font-medium hover:underline transition-colors">Sign in</a>
+                  <a href="/" style={{ color: BLUE }} className="font-medium hover:underline">Sign in</a>
                 </p>
               </form>
             </>
@@ -208,36 +185,36 @@ export default function ResetPasswordPage() {
           {/* ── Step 2: New Password ── */}
           {step === 2 && (
             <>
-              <div className="mb-7">
+              <div className="mb-6">
                 <button onClick={() => { setStep(1); setErrors({}); }}
-                  className="flex items-center gap-1.5 text-slate-400 hover:text-slate-200 text-xs transition-colors mb-4">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                  style={{ display: "flex", alignItems: "center", gap: 5, color: "#64748b", background: "none", border: "none", cursor: "pointer", fontSize: 12, marginBottom: 16, padding: 0 }}
+                  onMouseEnter={e => (e.currentTarget.style.color = "#1a2236")}
+                  onMouseLeave={e => (e.currentTarget.style.color = "#64748b")}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
                     strokeLinecap="round" strokeLinejoin="round">
                     <line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" />
                   </svg>
                   Back
                 </button>
-                <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
-                  style={{ background: "rgba(201,168,92,0.12)", color: GOLD }}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
+                  style={{ background: "rgba(74,144,217,0.1)", color: BLUE }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
                     strokeLinecap="round" strokeLinejoin="round">
                     <rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 1 1 8 0v4" />
                   </svg>
                 </div>
-                <h2 className="text-xl font-semibold text-white">Set new password</h2>
-                <p className="text-sm text-slate-400 mt-1">
-                  Account found for <span style={{ color: GOLD }}>{email}</span>. Choose a strong password.
+                <h2 className="text-lg font-semibold mb-1" style={{ color: "#1a2236" }}>Set new password</h2>
+                <p className="text-sm" style={{ color: "#64748b" }}>
+                  Account found for <span style={{ color: BLUE, fontWeight: 600 }}>{email}</span>. Choose a strong password.
                 </p>
               </div>
 
-              <form onSubmit={handlePasswordSubmit} className="space-y-5">
+              <form onSubmit={handlePasswordSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 {/* New Password */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-2 uppercase tracking-wider">
-                    New Password
-                  </label>
+                  <label className="reg-label">New Password</label>
                   <div className="relative">
-                    <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"
+                    <svg style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }}
                       width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 1 1 8 0v4" />
                     </svg>
@@ -246,22 +223,18 @@ export default function ResetPasswordPage() {
                       value={newPassword}
                       onChange={e => { setNewPassword(e.target.value); clearError("newPassword"); }}
                       placeholder="Min. 8 characters"
-                      className="w-full pl-10 pr-12 py-3 rounded-xl text-sm text-slate-100 placeholder-slate-500 outline-none transition-all duration-200"
-                      style={inputStyle("newPassword")}
-                      {...focusStyle("newPassword")}
+                      className={`login-input login-input-pr ${errors.newPassword ? "input-error" : ""}`}
                     />
                     <EyeBtn show={showNew} toggle={() => setShowNew(v => !v)} />
                   </div>
-                  {errors.newPassword && <p className="text-xs text-red-400 mt-1">{errors.newPassword}</p>}
+                  {errors.newPassword && <p className="err-msg">{errors.newPassword}</p>}
                   {newPassword && (
-                    <div className="flex gap-1 mt-2">
+                    <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
                       {[1, 2, 3, 4].map(i => (
-                        <div key={i} className="h-1 flex-1 rounded-full transition-all duration-300"
-                          style={{
-                            background: newPassword.length >= i * 2
-                              ? i <= 1 ? "#ef4444" : i <= 2 ? "#f59e0b" : i <= 3 ? "#C9A85C" : "#10b981"
-                              : "rgba(255,255,255,0.08)"
-                          }} />
+                        <div key={i} style={{ height: 3, flex: 1, borderRadius: 4, transition: "background .3s",
+                          background: newPassword.length >= i * 2
+                            ? i <= 1 ? "#ef4444" : i <= 2 ? "#f59e0b" : i <= 3 ? "#4a90d9" : "#10b981"
+                            : "#e2e8f0" }} />
                       ))}
                     </div>
                   )}
@@ -269,11 +242,9 @@ export default function ResetPasswordPage() {
 
                 {/* Confirm Password */}
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-2 uppercase tracking-wider">
-                    Confirm Password
-                  </label>
+                  <label className="reg-label">Confirm Password</label>
                   <div className="relative">
-                    <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"
+                    <svg style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }}
                       width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 1 1 8 0v4" />
                     </svg>
@@ -282,30 +253,24 @@ export default function ResetPasswordPage() {
                       value={confirmPassword}
                       onChange={e => { setConfirmPassword(e.target.value); clearError("confirmPassword"); }}
                       placeholder="Re-enter password"
-                      className="w-full pl-10 pr-12 py-3 rounded-xl text-sm text-slate-100 placeholder-slate-500 outline-none transition-all duration-200"
-                      style={inputStyle("confirmPassword")}
-                      {...focusStyle("confirmPassword")}
+                      className={`login-input login-input-pr ${errors.confirmPassword ? "input-error" : ""}`}
                     />
                     <EyeBtn show={showConfirm} toggle={() => setShowConfirm(v => !v)} />
                   </div>
-                  {errors.confirmPassword && <p className="text-xs text-red-400 mt-1">{errors.confirmPassword}</p>}
+                  {errors.confirmPassword && <p className="err-msg">{errors.confirmPassword}</p>}
                 </div>
 
-                <button type="submit" disabled={loading}
-                  className="w-full py-3 rounded-xl font-semibold text-white flex items-center justify-center gap-2 transition-all duration-200 disabled:opacity-70 mt-2"
-                  style={{ background: "linear-gradient(135deg, #C9A85C, #b8964a)", boxShadow: "0 0 30px rgba(201,168,92,0.35)" }}
-                  onMouseEnter={e => !loading && (e.currentTarget.style.boxShadow = "0 0 40px rgba(201,168,92,0.55)")}
-                  onMouseLeave={e => (e.currentTarget.style.boxShadow = "0 0 30px rgba(201,168,92,0.35)")}>
+                <button type="submit" disabled={loading} className="login-btn" style={{ marginTop: 4 }}>
                   {loading ? (
                     <>
-                      <svg className="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>
+                      <svg className="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" strokeWidth="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>
                       Updating password...
                     </>
                   ) : (
                     <>
                       Reset Password
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
                         strokeLinecap="round" strokeLinejoin="round">
                         <rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 1 1 8 0v4" />
                       </svg>
@@ -313,16 +278,16 @@ export default function ResetPasswordPage() {
                   )}
                 </button>
 
-                <p className="text-center text-sm text-slate-500">
+                <p className="text-center text-sm" style={{ color: "#64748b" }}>
                   Remembered your password?{" "}
-                  <a href="/" style={{ color: GOLD }} className="font-medium hover:underline transition-colors">Sign in</a>
+                  <a href="/" style={{ color: BLUE }} className="font-medium hover:underline">Sign in</a>
                 </p>
               </form>
             </>
           )}
         </div>
 
-        <p className="mt-6 text-center text-xs text-slate-500 animate-fade-up-4">
+        <p className="mt-5 text-center text-xs animate-fade-up-4" style={{ color: "#94a3b8" }}>
           © {new Date().getFullYear()} Total Property Management · Partner Portal
         </p>
       </div>
@@ -335,11 +300,11 @@ export default function ResetPasswordPage() {
 function Logo() {
   return (
     <div className="flex flex-col items-center mb-8 animate-fade-up">
-      <div className="relative w-20 h-20 mb-4">
-        <div className="absolute inset-0 rounded-2xl pulse-ring" style={{ background: "rgba(201,168,92,0.35)" }} />
-        <div className="relative w-20 h-20 rounded-2xl flex items-center justify-center"
-          style={{ background: "linear-gradient(135deg, #C9A85C, #8a7740)", boxShadow: "0 10px 40px rgba(201,168,92,0.45)" }}>
-          <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+      <div className="relative w-16 h-16 mb-4">
+        <div className="absolute inset-0 rounded-2xl pulse-ring" style={{ background: "rgba(26,58,107,0.15)" }} />
+        <div className="relative w-16 h-16 rounded-2xl flex items-center justify-center"
+          style={{ background: "linear-gradient(135deg, #1a3a6b, #2d5a9e)", boxShadow: "0 8px 24px rgba(26,58,107,0.28)" }}>
+          <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
             <circle cx="32" cy="32" r="28" stroke="#fff" strokeWidth="2" />
             <path d="M26 30v-3a6 6 0 1 1 12 0v3" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
             <rect x="23" y="30" width="18" height="14" rx="2" stroke="#fff" strokeWidth="2.2" />
@@ -347,32 +312,21 @@ function Logo() {
           </svg>
         </div>
       </div>
-      <h1 className="font-display text-3xl font-bold text-white">Total Property Management</h1>
-      <p className="text-sm tracking-[0.3em] uppercase mt-1" style={{ color: GOLD }}>Partner Portal</p>
+      <h1 className="font-display text-2xl font-bold" style={{ color: "#1a2236", letterSpacing: "-0.01em" }}>
+        Total Property Management
+      </h1>
+      <p className="text-xs tracking-[0.25em] uppercase mt-1" style={{ color: "#4a90d9" }}>
+        Partner Portal
+      </p>
     </div>
-  );
-}
-
-function FloatingShapes() {
-  return (
-    <>
-      <div className="pointer-events-none absolute -top-10 -left-10 w-16 h-16 rounded-2xl animate-float"
-        style={{ background: "linear-gradient(135deg, rgba(201,168,92,0.3), rgba(201,168,92,0.05))", border: "1px solid rgba(201,168,92,0.2)" }} />
-      <div className="pointer-events-none absolute -bottom-10 -right-6 w-12 h-12 rounded-xl animate-float2"
-        style={{ background: "linear-gradient(135deg, rgba(201,168,92,0.2), rgba(201,168,92,0.04))", border: "1px solid rgba(201,168,92,0.15)" }} />
-    </>
   );
 }
 
 function BgDecor() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden -z-0">
-      <div className="absolute inset-0 opacity-[0.07]"
-        style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)", backgroundSize: "40px 40px" }} />
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full blur-3xl"
-        style={{ background: "radial-gradient(circle, rgba(201,168,92,0.25), transparent 70%)" }} />
-      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] rounded-full blur-3xl"
-        style={{ background: "radial-gradient(circle, rgba(201,168,92,0.12), transparent 70%)" }} />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[480px] h-[320px] rounded-full"
+        style={{ background: "radial-gradient(ellipse, rgba(74,144,217,0.07), transparent 70%)", filter: "blur(40px)" }} />
     </div>
   );
 }
@@ -380,17 +334,16 @@ function BgDecor() {
 function EyeBtn({ show, toggle }) {
   return (
     <button type="button" onClick={toggle}
-      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors">
+      style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#94a3b8", padding: 0, display: "flex", alignItems: "center" }}>
       {show ? (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a19.7 19.7 0 0 1 5.16-6.06" />
           <path d="M22.54 12.88A19.5 19.5 0 0 0 23 12s-4-8-11-8a10.9 10.9 0 0 0-3.06.44" />
           <line x1="1" y1="1" x2="23" y2="23" />
         </svg>
       ) : (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-          <circle cx="12" cy="12" r="3" />
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />
         </svg>
       )}
     </button>
@@ -401,21 +354,72 @@ const CSS = `
   @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
   *, *::before, *::after { font-family: 'Outfit', sans-serif; }
   .font-display { font-family: 'Playfair Display', serif; }
-  @keyframes float  { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-20px) rotate(5deg)} }
-  @keyframes float2 { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-14px) rotate(-4deg)} }
-  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
-  @keyframes pulse-ring { 0%{transform:scale(0.95);opacity:.6} 50%{transform:scale(1.05);opacity:.2} 100%{transform:scale(0.95);opacity:.6} }
-  @keyframes spin { to{transform:rotate(360deg)} }
-  .animate-float   { animation: float 6s ease-in-out infinite; }
-  .animate-float2  { animation: float2 8s ease-in-out infinite; }
-  .animate-fade-up { animation: fadeUp .6s ease forwards; }
-  .animate-fade-up-1 { animation: fadeUp .6s .1s ease both; }
-  .animate-fade-up-4 { animation: fadeUp .6s .4s ease both; }
-  .animate-spin    { animation: spin .8s linear infinite; }
-  .pulse-ring      { animation: pulse-ring 2.5s ease-in-out infinite; }
+
+  @keyframes fadeUp   { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse-ring { 0% { transform: scale(0.95); opacity: .5; } 50% { transform: scale(1.05); opacity: .15; } 100% { transform: scale(0.95); opacity: .5; } }
+  @keyframes spin     { to { transform: rotate(360deg); } }
+
+  .animate-fade-up   { animation: fadeUp .5s ease forwards; }
+  .animate-fade-up-1 { animation: fadeUp .5s .08s ease both; }
+  .animate-fade-up-4 { animation: fadeUp .5s .32s ease both; }
+  .animate-spin      { animation: spin .8s linear infinite; }
+  .pulse-ring        { animation: pulse-ring 2.5s ease-in-out infinite; }
+
+  .login-input {
+    width: 100%;
+    padding: 11px 14px 11px 40px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #1a2236;
+    background: #f8f9fb;
+    border: 1.5px solid #e2e8f0;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    box-sizing: border-box;
+  }
+  .login-input::placeholder { color: #94a3b8; }
+  .login-input:focus {
+    border-color: #4a90d9;
+    box-shadow: 0 0 0 3px rgba(74,144,217,0.12);
+    background: #fff;
+  }
+  .login-input-pr { padding-right: 44px; }
+  .input-error { border-color: rgba(220,38,38,0.5) !important; background: rgba(220,38,38,0.03) !important; }
+  .input-error:focus { box-shadow: 0 0 0 3px rgba(220,38,38,0.08) !important; }
+
+  .login-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: #1a3a6b;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background .2s, box-shadow .2s;
+  }
+  .login-btn:hover:not(:disabled) { background: #22497f; box-shadow: 0 4px 16px rgba(26,58,107,0.22); }
+  .login-btn:disabled { opacity: .65; cursor: not-allowed; }
+
+  .reg-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 6px;
+  }
+  .err-msg { font-size: 12px; color: #dc2626; margin-top: 4px; }
+
   input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
-    -webkit-text-fill-color: #f1f5f9;
-    -webkit-box-shadow: 0 0 0px 1000px #131d2e inset;
+    -webkit-text-fill-color: #1a2236;
+    -webkit-box-shadow: 0 0 0px 1000px #f8f9fb inset;
     transition: background-color 5000s ease-in-out 0s;
   }
 `;

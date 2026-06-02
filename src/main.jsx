@@ -25,7 +25,7 @@ import AdminUnits from './pages/adminunits.jsx'
 // Tenant — each tab is now its own page
 import TenantDashboard from './pages/tenantdashboard.jsx'
 import TenantTickets   from './pages/tenanttickets.jsx'
-import TenantMessages  from './pages/tenantmessages.jsx'
+
 import TenantSubmit    from './pages/tenantsubmit.jsx'
 import TenantProfile   from './pages/tenantprofile.jsx'
 import TicketSubmissionForm from './pages/ticketsubmissionform.jsx'
@@ -65,7 +65,7 @@ createRoot(document.getElementById('root')).render(
         {/* ── Tenant Portal — each tab is its own page ── */}
         <Route path="/tenant"               element={<TenantDashboard />} />
         <Route path="/tenant/tickets"       element={<TenantTickets />} />
-        <Route path="/tenant/messages"      element={<TenantMessages />} />
+       
         <Route path="/tenant/submit"        element={<TenantSubmit />} />
         <Route path="/tenant/profile"       element={<TenantProfile />} />
         <Route path="/tenant/ticket-submit" element={<TicketSubmissionForm />} />
