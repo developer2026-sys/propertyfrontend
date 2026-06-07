@@ -1,3 +1,3 @@
 // export const BASE_URL="http://localhost:5000"
-export const BASE_URL="https://propertmanagementbackend.vercel.app"
+export const BASE_URL="https://totalpropertymanagment.com/api"
 
