@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { BASE_URL } from "../baseurl";
+import AdminLayout from "../components/AdminLayout";
 
 // ── Colour tokens ─────────────────────────────────────────────────
 // The entire dark palette is replaced with the same light tokens used
@@ -582,50 +583,8 @@ export default function AdminDashboard() {
         background: BG_SIDEBAR, borderRight: `1.5px solid ${BORDER}`,
         boxShadow: "2px 0 12px rgba(26,58,107,0.05)",
       }}>
-        <div style={{ padding: "20px 16px", borderBottom: `1.5px solid ${BORDER}` }}>
-          <div style={{ position: "relative", width: 40, height: 40, marginBottom: 12 }}>
-            <div style={{ position: "absolute", inset: 0, borderRadius: 10, background: "rgba(26,58,107,0.12)" }} />
-            <div style={{
-              position: "relative", width: 40, height: 40, borderRadius: 10,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              background: "linear-gradient(135deg,#1a3a6b,#2d5a9e)",
-              boxShadow: "0 4px 16px rgba(26,58,107,0.25)",
-            }}>
-              <svg width={18} height={18} viewBox="0 0 64 64" fill="none">
-                <circle cx="32" cy="32" r="28" stroke="#fff" strokeWidth="2" />
-                <path d="M26 30v-3a6 6 0 1 1 12 0v3" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
-                <rect x="23" y="30" width="18" height="14" rx="2" stroke="#fff" strokeWidth="2.2" />
-                <circle cx="32" cy="37" r="1.8" fill="#fff" />
-              </svg>
-            </div>
-          </div>
-          <div className="font-display" style={{ fontSize: 14, color: TEXT_MAIN, fontWeight: 700, lineHeight: 1.2 }}>
-            Total Property Management
-          </div>
-          <div style={{ fontSize: 9, textTransform: "uppercase", letterSpacing: "0.2em", marginTop: 3, color: BLUE, fontWeight: 600 }}>
-            Partner Portal
-          </div>
-        </div>
-
-        <nav style={{ flex: 1, padding: "12px 10px" }}>
-          <p style={{ fontSize: 9, textTransform: "uppercase", letterSpacing: "0.12em", color: TEXT_DIM, fontWeight: 700, padding: "0 8px", marginBottom: 6 }}>Overview</p>
-          <NavItem active={activeTab === "dashboard"} onClick={() => goTo("dashboard")} icon={<DashIcon />} label="Dashboard" />
-          <NavItem active={activeTab === "tickets"}   onClick={() => { goTo("tickets"); setSelectedTicket(null); }} icon={<TicketIcon />} label="All Tickets"
-            badge={open.length} badgeColor={{ fontSize: 10, fontWeight: 700, padding: "1px 6px", borderRadius: 99, background: "rgba(74,144,217,0.12)", color: BLUE }} />
-          <NavItem active={activeTab === "emergency"} onClick={() => { goTo("emergency"); setSelectedTicket(null); }} icon={<AlertIcon />} label="Emergency"
-            badge={emergency.length} badgeColor={{ fontSize: 10, fontWeight: 700, padding: "1px 6px", borderRadius: 99, background: "rgba(220,38,38,0.10)", color: "#dc2626" }} />
-
-          <p style={{ fontSize: 9, textTransform: "uppercase", letterSpacing: "0.12em", color: TEXT_DIM, fontWeight: 700, padding: "0 8px", margin: "16px 0 6px" }}>Manage</p>
-          <NavItem active={activeTab === "properties"}  onClick={() => goTo("properties")}  icon={<BuildingIcon />} label="Properties" />
-          <NavItem active={activeTab === "contractors"} onClick={() => goTo("contractors")} icon={<ToolIcon />}     label="Contractors" />
-          <NavItem active={activeTab === "tenants"}     onClick={() => goTo("tenants")}     icon={<UsersIcon />}    label="Tenants" />
-
-          <p style={{ fontSize: 9, textTransform: "uppercase", letterSpacing: "0.12em", color: TEXT_DIM, fontWeight: 700, padding: "0 8px", margin: "16px 0 6px" }}>System</p>
-          <NavItem icon={<BarIcon />}      label="Reports" />
-          <NavItem icon={<BellIcon />}     label="Notifications" />
-          <NavItem icon={<SettingsIcon />} label="Settings" />
-        </nav>
-
+       
+      <AdminLayout/>
         <div style={{ padding: "12px 14px", borderTop: `1.5px solid ${BORDER}` }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
             <div style={{ width: 32, height: 32, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, color: "#fff", background: "linear-gradient(135deg,#1a3a6b,#2d5a9e)" }}>
