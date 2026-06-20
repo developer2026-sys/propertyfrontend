@@ -1,5 +1,10 @@
 import { useNavigate, useLocation } from "react-router-dom";
 
+const BG_SIDEBAR = "#fff";
+const BORDER     = "#e2e8f0";
+const TEXT_MAIN  = "#1a2236";
+const TEXT_DIM   = "#94a3b8";
+const TEXT_MID   = "#64748b";
 // ── CSS ──────────────────────────────────────────────────────────
 export const CSS = `
   @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
@@ -86,6 +91,7 @@ export function StatusBadge({ s }) {
   );
 }
 
+
 // ── Background Decor ─────────────────────────────────────────────
 function BgDecor() {
   return (
@@ -159,7 +165,12 @@ export default function TenantLayout({ children, openCount = 1 }) {
 
   const svgP = { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" };
   const isActive = (path) => location.pathname === path;
-
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/");
+  };
+  
   return (
     <div style={{ display: "flex", minHeight: "100vh", background: "#f8f9fb", color: "#1a2236", fontFamily: "Outfit, sans-serif" }}>
       <style>{CSS}</style>
@@ -207,10 +218,32 @@ export default function TenantLayout({ children, openCount = 1 }) {
           />
 
           <p style={{ fontSize: 9, textTransform: "uppercase", letterSpacing: "0.15em", color: "#cbd5e1", fontWeight: 600, padding: "0 8px", margin: "16px 0 8px" }}>Account</p>
+      
           <NavItem active={isActive("/tenant/profile")} onClick={() => navigate("/tenant/profile")} label="My Profile" icon={<UserIcon />} />
-        </nav>
-
+          <div
+    
+    
+      style={{
+        display: "flex", alignItems: "center", gap: 10,
+        padding: "9px 12px",
+        fontSize: 13, cursor: "pointer", marginBottom: 2,
+    
+      }}
+    >
+      <button onClick={handleLogout} style={{
+            display: "flex", alignItems: "center", gap: 6, fontSize: 11,
+            color: TEXT_DIM, background: "none", border: "none", cursor: "pointer",
+            transition: "color .15s", fontFamily: "'Outfit',sans-serif",
+          }}
+            onMouseEnter={e => e.currentTarget.style.color = "#dc2626"}
+            onMouseLeave={e => e.currentTarget.style.color = TEXT_DIM}>
+            <LogoutIcon /> Sign Out
+          </button>
        
+    </div>
+         
+        </nav>
+    
       </aside>
 
       {/* ── Main Content ── */}

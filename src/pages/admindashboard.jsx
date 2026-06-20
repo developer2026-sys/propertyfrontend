@@ -585,28 +585,7 @@ export default function AdminDashboard() {
       }}>
        
       <AdminLayout/>
-        <div style={{ padding: "12px 14px", borderTop: `1.5px solid ${BORDER}` }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-            <div style={{ width: 32, height: 32, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, color: "#fff", background: "linear-gradient(135deg,#1a3a6b,#2d5a9e)" }}>
-              {userInitials}
-            </div>
-            <div>
-              <div style={{ fontSize: 13, color: TEXT_MAIN, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 100 }}>
-                {storedUser.name || "Admin"}
-              </div>
-              <div style={{ fontSize: 10, color: TEXT_DIM, textTransform: "capitalize" }}>{storedUser.role || "admin"}</div>
-            </div>
-          </div>
-          <button onClick={handleLogout} style={{
-            display: "flex", alignItems: "center", gap: 6, fontSize: 11,
-            color: TEXT_DIM, background: "none", border: "none", cursor: "pointer",
-            transition: "color .15s", fontFamily: "'Outfit',sans-serif",
-          }}
-            onMouseEnter={e => e.currentTarget.style.color = "#dc2626"}
-            onMouseLeave={e => e.currentTarget.style.color = TEXT_DIM}>
-            <LogoutIcon /> Sign Out
-          </button>
-        </div>
+       
       </aside>
 
       {/* ── Main + Drawer ── */}
